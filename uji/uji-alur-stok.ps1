@@ -1,6 +1,7 @@
 # Uji alur stok INVENTRA lewat API (jalankan saat "php artisan serve" aktif)
 # Cara pakai:  powershell -ExecutionPolicy Bypass -File .\uji\uji-alur-stok.ps1
-# Setelah selesai, data uji bisa dibersihkan dengan: php artisan migrate:fresh --seed
+# WAJIB jalankan "php artisan migrate:fresh --seed" sebelum menguji ulang,
+# karena skrip ini membuat perjalanan Rute A dan mengubah stok.
 
 $base = "http://127.0.0.1:8000/api/v1"
 
@@ -20,7 +21,8 @@ function Api($method, $path, $token, $body = $null) {
 }
 
 function Cek($judul, $res, $harusBerhasil = $true) {
-    $ok = ($res.success -eq $harusBerhasil)
+    # 404 / error jaringan selalu dianggap gagal, termasuk untuk tes penolakan
+    $ok = ($res.success -eq $harusBerhasil) -and ($res.message -notmatch "Not Found|tidak ditemukan|Unable to connect")
     $tanda = if ($ok) { "LULUS" } else { "GAGAL" }
     Write-Host ("[{0}] {1} -> {2}" -f $tanda, $judul, $res.message) -ForegroundColor $(if ($ok) { "Green" } else { "Red" })
 }
@@ -49,31 +51,31 @@ Write-Host ("  Stok Terpal 4x6 sekarang {0} (harus +24)" -f (Stok "TRP-4X6" $tg)
 # 3. Buat perjalanan dan muat barang (petugas gudang)
 $pj = Api POST "perjalanan" $tg @{ rute_id = $rute.id; tanggal_rencana = (Get-Date -Format "yyyy-MM-dd") }
 Cek "Buat perjalanan Rute A" $pj
-$pid = $pj.data.id
-Cek "Muat Terpal 4x6 (20 pesanan + 10 cadangan)" (Api PUT "perjalanan/$pid/muatan/$($terpal.id)" $tg @{ jumlah_pesanan = 20; jumlah_cadangan = 10 })
-Cek "Muat Tambang 5 mm (60 + 20 kg)" (Api PUT "perjalanan/$pid/muatan/$($tambang.id)" $tg @{ jumlah_pesanan = 60; jumlah_cadangan = 20 })
+$idPj = $pj.data.id
+Cek "Muat Terpal 4x6 (20 pesanan + 10 cadangan)" (Api PUT "perjalanan/$idPj/muatan/$($terpal.id)" $tg @{ jumlah_pesanan = 20; jumlah_cadangan = 10 })
+Cek "Muat Tambang 5 mm (60 + 20 kg)" (Api PUT "perjalanan/$idPj/muatan/$($tambang.id)" $tg @{ jumlah_pesanan = 60; jumlah_cadangan = 20 })
 Write-Host ("  Stok gudang: Terpal {0}, Tambang {1} (harus -30 dan -80)" -f (Stok "TRP-4X6" $tg), (Stok "TMB-5MM" $tg))
-Cek "Muat melebihi stok harus DITOLAK" (Api PUT "perjalanan/$pid/muatan/$($terpal.id)" $tg @{ jumlah_pesanan = 9999; jumlah_cadangan = 0 }) $false
+Cek "Muat melebihi stok harus DITOLAK" (Api PUT "perjalanan/$idPj/muatan/$($terpal.id)" $tg @{ jumlah_pesanan = 9999; jumlah_cadangan = 0 }) $false
 
 # 4. Berangkat
-Cek "Berangkat" (Api PATCH "perjalanan/$pid/berangkat" $tg)
-Cek "Ubah muatan setelah berangkat harus DITOLAK" (Api PUT "perjalanan/$pid/muatan/$($terpal.id)" $tg @{ jumlah_pesanan = 1; jumlah_cadangan = 0 }) $false
+Cek "Berangkat" (Api PATCH "perjalanan/$idPj/berangkat" $tg)
+Cek "Ubah muatan setelah berangkat harus DITOLAK" (Api PUT "perjalanan/$idPj/muatan/$($terpal.id)" $tg @{ jumlah_pesanan = 1; jumlah_cadangan = 0 }) $false
 
 # 5. Penjualan (pemilik) - contoh nota No. 1977
 $tgl = Get-Date -Format "yyyy-MM-dd"
-Cek "Petugas gudang catat penjualan harus DITOLAK" (Api POST "perjalanan/$pid/penjualan" $tg @{ tanggal = $tgl; metode_bayar = "tempo"; items = @(@{ barang_id = $tambang.id; jumlah = 1; harga_satuan = 52000 }) }) $false
-$pjl = Api POST "perjalanan/$pid/penjualan" $tp @{
+Cek "Petugas gudang catat penjualan harus DITOLAK" (Api POST "perjalanan/$idPj/penjualan" $tg @{ tanggal = $tgl; metode_bayar = "tempo"; items = @(@{ barang_id = $tambang.id; jumlah = 1; harga_satuan = 52000 }) }) $false
+$pjl = Api POST "perjalanan/$idPj/penjualan" $tp @{
     customer_id = $arno.id; tanggal = $tgl; metode_bayar = "tempo"
     items = @(@{ barang_id = $tambang.id; jumlah = 28.6; harga_satuan = 52000; sudah_dicek = $true })
 }
 Cek "Penjualan Arno 28,6 kg x Rp52.000 (tempo)" $pjl
 Write-Host ("  No. {0}, total Rp{1} (harus 1487200)" -f $pjl.data.no_penjualan, $pjl.data.total)
-Cek "Penjualan cash Terpal 4x6: 12 pcs" (Api POST "perjalanan/$pid/penjualan" $tp @{ tanggal = $tgl; metode_bayar = "cash"; items = @(@{ barang_id = $terpal.id; jumlah = 12; harga_satuan = 168000 }) })
-Cek "Jual melebihi barang di mobil harus DITOLAK" (Api POST "perjalanan/$pid/penjualan" $tp @{ tanggal = $tgl; metode_bayar = "cash"; items = @(@{ barang_id = $terpal.id; jumlah = 100; harga_satuan = 168000 }) }) $false
+Cek "Penjualan cash Terpal 4x6: 12 pcs" (Api POST "perjalanan/$idPj/penjualan" $tp @{ tanggal = $tgl; metode_bayar = "cash"; items = @(@{ barang_id = $terpal.id; jumlah = 12; harga_satuan = 168000 }) })
+Cek "Jual melebihi barang di mobil harus DITOLAK" (Api POST "perjalanan/$idPj/penjualan" $tp @{ tanggal = $tgl; metode_bayar = "cash"; items = @(@{ barang_id = $terpal.id; jumlah = 100; harga_satuan = 168000 }) }) $false
 
 # 6. Catat sisa (petugas gudang): Terpal harus sisa 18, Tambang harus sisa 51,4
-Cek "Sisa tidak cocok tanpa keterangan harus DITOLAK" (Api POST "perjalanan/$pid/sisa" $tg @{ items = @(@{ barang_id = $terpal.id; jumlah_sisa = 17 }, @{ barang_id = $tambang.id; jumlah_sisa = 51.4 }) }) $false
-Cek "Sisa dengan keterangan" (Api POST "perjalanan/$pid/sisa" $tg @{ keterangan = "1 terpal rusak, ditinggal di toko"; items = @(@{ barang_id = $terpal.id; jumlah_sisa = 17 }, @{ barang_id = $tambang.id; jumlah_sisa = 51.4 }) })
+Cek "Sisa tidak cocok tanpa keterangan harus DITOLAK" (Api POST "perjalanan/$idPj/sisa" $tg @{ items = @(@{ barang_id = $terpal.id; jumlah_sisa = 17 }, @{ barang_id = $tambang.id; jumlah_sisa = 51.4 }) }) $false
+Cek "Sisa dengan keterangan" (Api POST "perjalanan/$idPj/sisa" $tg @{ keterangan = "1 terpal rusak, ditinggal di toko"; items = @(@{ barang_id = $terpal.id; jumlah_sisa = 17 }, @{ barang_id = $tambang.id; jumlah_sisa = 51.4 }) })
 Write-Host ("  Stok akhir: Terpal {0}, Tambang {1}" -f (Stok "TRP-4X6" $tg), (Stok "TMB-5MM" $tg))
 
 # 7. Penyesuaian stok dan dashboard (pemilik)
