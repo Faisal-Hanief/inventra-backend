@@ -61,6 +61,7 @@ class PerjalananController extends ApiController
                 'kode_barang' => $m->barang->kode_barang,
                 'nama' => $m->barang->nama,
                 'satuan' => $m->barang->satuan?->nama,
+                'harga_jual' => $m->barang->harga_jual !== null ? (float) $m->barang->harga_jual : null,
                 'jumlah_pesanan' => (float) $m->jumlah_pesanan,
                 'jumlah_cadangan' => (float) $m->jumlah_cadangan,
                 'jumlah_muat' => $muat,
