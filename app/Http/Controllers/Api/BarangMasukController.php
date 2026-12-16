@@ -58,7 +58,8 @@ class BarangMasukController extends ApiController
             'asal_pengiriman' => ['nullable', 'string', 'max:100'],
             'nama_ekspedisi' => ['nullable', 'string', 'max:150'],
             'no_tanda_terima' => ['nullable', 'string', 'max:50'],
-            'nama_pengantar' => ['nullable', 'string', 'max:100'],
+            'nama_pengantar' => ['required', 'string', 'max:100'],
+            'nama_penerima' => ['required', 'string', 'max:100'],
             'no_kendaraan' => ['nullable', 'string', 'max:20'],
             'jumlah_coli' => ['nullable', 'integer', 'min:0'],
             'ongkos_ekspedisi' => ['nullable', 'numeric', 'min:0'],
@@ -82,6 +83,7 @@ class BarangMasukController extends ApiController
             $adaSelisih = collect($items)->contains(fn ($i) => round($i['jumlah_dokumen'] - $i['jumlah_diterima'], 2) != 0);
 
             $bm = BarangMasuk::create(collect($data)->except(['items', 'foto', 'foto_jenis'])->all() + [
+                'no_masuk' => BarangMasuk::nomorBaru($data['tanggal_terima']),
                 'diterima_oleh' => $request->user()->id,
                 'ada_selisih' => $adaSelisih,
             ]);
@@ -98,7 +100,7 @@ class BarangMasukController extends ApiController
 
                 if ($i['jumlah_diterima'] > 0) {
                     $this->stok->ubah($i['barang_id'], (float) $i['jumlah_diterima'], 'masuk', $bm,
-                        'Barang masuk ' . ($bm->no_dokumen ?? '#' . $bm->id));
+                        'Barang masuk ' . $bm->no_masuk);
                 }
 
                 // Kamus nama barang: scan berikutnya dari distributor yang sama langsung cocok

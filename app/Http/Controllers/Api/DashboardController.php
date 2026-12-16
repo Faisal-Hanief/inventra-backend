@@ -31,7 +31,7 @@ class DashboardController extends ApiController
             $data += $this->ringkasanPemilik($request->query('periode', 'bulanan'));
         } else {
             $data['barang_masuk_terakhir'] = BarangMasuk::with('distributor:id,nama')->withCount('detail')
-                ->latest('id')->limit(3)->get(['id', 'no_dokumen', 'distributor_id', 'tanggal_terima', 'ada_selisih']);
+                ->latest('id')->limit(3)->get(['id', 'no_masuk', 'no_dokumen', 'distributor_id', 'tanggal_terima', 'ada_selisih']);
         }
 
         return $this->ok($data);

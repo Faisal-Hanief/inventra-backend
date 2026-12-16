@@ -10,9 +10,9 @@ class BarangMasuk extends Model
 {
     protected $table = 'barang_masuk';
     protected $fillable = [
-        'no_dokumen', 'distributor_id', 'tanggal_terima', 'asal_pengiriman', 'nama_ekspedisi',
+        'no_masuk', 'no_dokumen', 'distributor_id', 'tanggal_terima', 'asal_pengiriman', 'nama_ekspedisi',
         'no_tanda_terima', 'nama_pengantar', 'no_kendaraan', 'jumlah_coli', 'ongkos_ekspedisi',
-        'diterima_oleh', 'ada_selisih', 'catatan', 'ai_scan_id',
+        'diterima_oleh', 'nama_penerima', 'ada_selisih', 'catatan', 'ai_scan_id',
     ];
 
     protected function casts(): array
@@ -22,6 +22,15 @@ class BarangMasuk extends Model
             'ongkos_ekspedisi' => 'decimal:2',
             'ada_selisih' => 'boolean',
         ];
+    }
+
+    /** BM-20261216-001 (urut per tanggal terima) */
+    public static function nomorBaru(string $tanggal): string
+    {
+        $tgl = str_replace('-', '', substr($tanggal, 0, 10));
+        $akhir = self::where('no_masuk', 'like', "BM-{$tgl}-%")->orderByDesc('no_masuk')->value('no_masuk');
+        $urut = $akhir ? ((int) substr($akhir, -3)) + 1 : 1;
+        return sprintf('BM-%s-%03d', $tgl, $urut);
     }
 
     public function distributor(): BelongsTo
