@@ -60,6 +60,7 @@ Route::prefix('v1')->group(function () {
             Route::patch('barang/{barang}/stok-minimum', [BarangController::class, 'updateStokMinimum']);
             Route::post('perjalanan/{perjalanan}/penjualan', [PenjualanController::class, 'store']);
             Route::post('penyesuaian-stok', [StokController::class, 'sesuaikan']);
+            Route::patch('customer/{customer}/lokasi', [MasterController::class, 'lokasiCustomer']);
         });
     });
 });

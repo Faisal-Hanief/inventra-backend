@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Models\Customer;
 use App\Models\Distributor;
 use App\Models\JenisBarang;
 use App\Models\Rute;
@@ -32,11 +33,23 @@ class MasterController extends ApiController
     /** GET /api/v1/rute/{rute}/customer */
     public function customerRute(Rute $rute): JsonResponse
     {
-        $data = $rute->customer()->where('is_active', true)->get([
+        $data = $rute->customer()->where('is_active', true)->orderByRaw('urutan IS NULL, urutan')->orderBy('nama_toko')->get([
             'id', 'nama_toko', 'daerah', 'no_telp', 'latitude', 'longitude', 'urutan', 'jenis_langganan',
         ]);
 
         return $this->ok($data);
+    }
+
+    /** PATCH /api/v1/customer/{customer}/lokasi  { latitude, longitude }  (khusus pemilik) */
+    public function lokasiCustomer(Request $request, Customer $customer): JsonResponse
+    {
+        $data = $request->validate([
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+        ]);
+        $customer->update($data);
+
+        return $this->ok($customer->only(['id', 'nama_toko', 'latitude', 'longitude']), 'Lokasi toko disimpan');
     }
 
     /** GET /api/v1/distributor?search= */
