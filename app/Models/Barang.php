@@ -14,7 +14,7 @@ class Barang extends Model
 
     protected $fillable = [
         'jenis_barang_id', 'satuan_id', 'ukuran', 'merek', 'kode_barang',
-        'harga_jual', 'stok', 'stok_minimum', 'is_active',
+        'harga_jual', 'harga_per_kg', 'stok', 'stok_minimum', 'is_active',
     ];
 
     protected $appends = ['nama', 'status_stok'];
@@ -25,6 +25,7 @@ class Barang extends Model
             'harga_jual' => 'decimal:2',
             'stok' => 'decimal:2',
             'stok_minimum' => 'decimal:2',
+            'harga_per_kg' => 'boolean',
             'is_active' => 'boolean',
         ];
     }

@@ -9,7 +9,7 @@ class BarangMasukDetail extends Model
 {
     protected $table = 'barang_masuk_detail';
     protected $fillable = [
-        'barang_masuk_id', 'barang_id', 'jumlah_dokumen', 'jumlah_diterima',
+        'barang_masuk_id', 'barang_id', 'jumlah_dokumen', 'jumlah_diterima', 'berat_kg',
         'selisih', 'jumlah_kemasan', 'satuan_kemasan',
     ];
 
@@ -20,6 +20,7 @@ class BarangMasukDetail extends Model
             'jumlah_diterima' => 'decimal:2',
             'selisih' => 'decimal:2',
             'jumlah_kemasan' => 'decimal:2',
+            'berat_kg' => 'decimal:2',
         ];
     }
 

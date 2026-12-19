@@ -17,7 +17,8 @@ class BarangSeeder extends Seeder
 {
     public function run(): void
     {
-        // [kode, jenis, ukuran, merek, satuan, harga saran, stok minimum, stok awal]
+        // [kode, jenis, ukuran, merek, satuan, harga saran, stok minimum, stok awal, harga per kg?]
+        // Barang bertanda true: stok dalam bal, harga saran = harga per kg (dijual per bal, ditimbang).
         $data = [
             ['TRP-2X3', 'Terpal', '2x3', 'Singamas/Sakura', 'pcs', 42000, 20, 130],
             ['TRP-3X4', 'Terpal', '3x4', 'Singamas/Sakura', 'pcs', 84000, 20, 140],
@@ -28,15 +29,15 @@ class BarangSeeder extends Seeder
             ['TMB-1.5MM', 'Tambang', '1.5 mm', 'Indostar', 'roll', 20000, 10, 70],
             ['TMB-2MM', 'Tambang', '2 mm', 'Indostar', 'roll', 20000, 10, 75],
             ['TMB-2.5MM', 'Tambang', '2.5 mm', 'Indostar', 'roll', 20000, 10, 30],
-            ['TMB-3MM', 'Tambang', '3 mm', null, 'kg', 48000, 30, 120],
-            ['TMB-4MM', 'Tambang', '4 mm', null, 'kg', 48000, 50, 160],
-            ['TMB-5MM', 'Tambang', '5 mm', null, 'kg', 48000, 50, 190],
-            ['TMB-6MM', 'Tambang', '6 mm', null, 'kg', 48000, 30, 230],
-            ['TMB-7MM', 'Tambang', '7 mm', null, 'kg', 48000, 30, 290],
-            ['TMB-8MM', 'Tambang', '8 mm', null, 'kg', 48000, 30, 180],
-            ['PEH-1.5M', 'PE Hitam', '1.5 m', 'Sawo', 'kg', 25000, 30, 120],
-            ['PEH-2M', 'PE Hitam', '2 m', 'Sawo', 'kg', 25000, 40, 240],
-            ['PEB-1M', 'PE Biru', '1 m', 'Mawar', 'kg', 28000, 50, 230],
+            ['TMB-3MM', 'Tambang', '3 mm', null, 'bal', 48000, 5, 20, true],
+            ['TMB-4MM', 'Tambang', '4 mm', null, 'bal', 48000, 5, 25, true],
+            ['TMB-5MM', 'Tambang', '5 mm', null, 'bal', 48000, 5, 30, true],
+            ['TMB-6MM', 'Tambang', '6 mm', null, 'bal', 48000, 5, 35, true],
+            ['TMB-7MM', 'Tambang', '7 mm', null, 'bal', 48000, 5, 40, true],
+            ['TMB-8MM', 'Tambang', '8 mm', null, 'bal', 48000, 5, 25, true],
+            ['PEH-1.5M', 'PE Hitam', '1.5 m', 'Sawo', 'bal', 25000, 5, 20, true],
+            ['PEH-2M', 'PE Hitam', '2 m', 'Sawo', 'bal', 25000, 5, 30, true],
+            ['PEB-1M', 'PE Biru', '1 m', 'Mawar', 'bal', 28000, 5, 25, true],
             ['WRG-100M', 'Waring', '100 m', 'Jangkar', 'roll', 270000, 10, 30],
             ['WRG-50M', 'Waring', '50 m', 'Jangkar', 'roll', 135000, 10, 80],
             ['TKL-KUNING', 'Tali Kelam', 'Kuning', null, 'bal', 180000, 10, 40],
@@ -50,21 +51,24 @@ class BarangSeeder extends Seeder
             ['KRG-75X115', 'Karung', '75 x 115', null, 'bal', 1200000, 10, 70],
             ['PKU-2IN', 'Paku', '2 in', null, 'dus', 300000, 10, 45],
             ['PKU-4IN', 'Paku', '4 in', null, 'dus', 300000, 10, 50],
-            ['PLB-20X20', 'Polibag', '20x20', null, 'kg', 22500, 50, 200],
-            ['PLB-30X30', 'Polibag', '30x30', null, 'kg', 22500, 50, 130],
+            ['PLB-20X20', 'Polibag', '20x20', null, 'bal', 22500, 5, 30, true],
+            ['PLB-30X30', 'Polibag', '30x30', null, 'bal', 22500, 5, 20, true],
         ];
 
         $jenis = JenisBarang::pluck('id', 'nama');
         $satuan = Satuan::pluck('id', 'nama');
         $pemilik = User::where('username', 'pemilik')->value('id');
 
-        foreach ($data as [$kode, $j, $ukuran, $merek, $sat, $harga, $min, $stok]) {
+        foreach ($data as $baris) {
+            [$kode, $j, $ukuran, $merek, $sat, $harga, $min, $stok] = $baris;
+            $perKg = $baris[8] ?? false;
             $barang = Barang::updateOrCreate(['kode_barang' => $kode], [
                 'jenis_barang_id' => $jenis[$j],
                 'satuan_id' => $satuan[$sat],
                 'ukuran' => $ukuran,
                 'merek' => $merek,
                 'harga_jual' => $harga,
+                'harga_per_kg' => $perKg,
                 'stok_minimum' => $min,
                 'stok' => $stok,
             ]);

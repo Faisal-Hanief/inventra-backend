@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    // Scan AI (nota & surat jalan). Kunci hanya di .env backend, tidak pernah di aplikasi HP.
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-flash-latest'),
+    ],
+
 ];

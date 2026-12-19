@@ -70,6 +70,7 @@ class BarangMasukController extends ApiController
             'items.*.jumlah_dokumen' => ['required', 'numeric', 'min:0'],
             'items.*.jumlah_diterima' => ['required', 'numeric', 'min:0'],
             'items.*.jumlah_kemasan' => ['nullable', 'numeric', 'min:0'],
+            'items.*.berat_kg' => ['nullable', 'numeric', 'min:0'],
             'items.*.satuan_kemasan' => ['nullable', 'string', 'max:20'],
             'items.*.nama_di_dokumen' => ['nullable', 'string', 'max:200'],
             'foto' => ['nullable', 'array', 'max:6'],
@@ -94,6 +95,7 @@ class BarangMasukController extends ApiController
                     'jumlah_dokumen' => $i['jumlah_dokumen'],
                     'jumlah_diterima' => $i['jumlah_diterima'],
                     'selisih' => round($i['jumlah_dokumen'] - $i['jumlah_diterima'], 2),
+                    'berat_kg' => $i['berat_kg'] ?? null,
                     'jumlah_kemasan' => $i['jumlah_kemasan'] ?? null,
                     'satuan_kemasan' => $i['satuan_kemasan'] ?? null,
                 ]);

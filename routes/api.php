@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\MasterController;
 use App\Http\Controllers\Api\PenjualanController;
 use App\Http\Controllers\Api\PerjalananController;
+use App\Http\Controllers\Api\ScanController;
 use App\Http\Controllers\Api\StokController;
 use Illuminate\Support\Facades\Route;
 
@@ -54,6 +55,10 @@ Route::prefix('v1')->group(function () {
         Route::patch('perjalanan/{perjalanan}/berangkat', [PerjalananController::class, 'berangkat']);
         Route::post('perjalanan/{perjalanan}/sisa', [PerjalananController::class, 'catatSisa']);
         Route::get('perjalanan/{perjalanan}/penjualan', [PenjualanController::class, 'index']);
+
+        // Scan AI: foto dokumen -> isian form (pengguna tetap memeriksa sebelum menyimpan)
+        Route::post('scan', [ScanController::class, 'baca'])->middleware('throttle:10,1');
+        Route::post('barang-alias', [ScanController::class, 'simpanAlias']);
 
         // Khusus pemilik
         Route::middleware('peran:pemilik')->group(function () {

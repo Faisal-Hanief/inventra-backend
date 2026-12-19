@@ -23,7 +23,9 @@ class PenjualanController extends ApiController
     /**
      * POST /api/v1/perjalanan/{perjalanan}/penjualan  (khusus pemilik)
      * { customer_id?, tanggal, metode_bayar: cash|tempo, catatan?, ai_scan_id?,
-     *   items: [{barang_id, jumlah, harga_satuan, sudah_dicek?}] }
+     *   items: [{barang_id, jumlah, harga_satuan, sudah_dicek?, rincian_berat?: [kg, kg, ...]}] }
+     * Barang harga_per_kg: jumlah = banyak bal (= isi rincian_berat), harga_satuan = per kg,
+     * subtotal = total kg x harga per kg.
      * Stok gudang TIDAK berubah (sudah berkurang saat dimuat). Yang dicek: muatan di mobil.
      */
     public function store(Request $request, Perjalanan $perjalanan): JsonResponse
@@ -39,6 +41,8 @@ class PenjualanController extends ApiController
             'items.*.jumlah' => ['required', 'numeric', 'gt:0'],
             'items.*.harga_satuan' => ['required', 'numeric', 'min:0'],
             'items.*.sudah_dicek' => ['nullable', 'boolean'],
+            'items.*.rincian_berat' => ['nullable', 'array', 'min:1'],
+            'items.*.rincian_berat.*' => ['numeric', 'gt:0'],
         ]);
 
         $penjualan = DB::transaction(function () use ($data, $perjalanan, $request) {
@@ -62,6 +66,13 @@ class PenjualanController extends ApiController
                     $errors["items.{$idx}.barang_id"] = ['Barang ini tidak ada di muatan mobil.'];
                     continue;
                 }
+                if ($m->barang->harga_per_kg) {
+                    if (empty($i['rincian_berat'])) {
+                        $errors["items.{$idx}.rincian_berat"] = ["Isi berat tiap bal untuk {$m->barang->nama}."];
+                        continue;
+                    }
+                    $data['items'][$idx]['jumlah'] = $i['jumlah'] = count($i['rincian_berat']);
+                }
                 $diMobil = round($m->jumlah_muat - (float) ($sudahTerjual[$i['barang_id']] ?? 0), 2);
                 if ($i['jumlah'] > $diMobil) {
                     $errors["items.{$idx}.jumlah"] = ["Melebihi barang di mobil. {$m->barang->nama} tersisa {$diMobil}."];
@@ -84,11 +95,15 @@ class PenjualanController extends ApiController
             ]);
 
             foreach ($data['items'] as $i) {
-                $subtotal = round($i['jumlah'] * $i['harga_satuan'], 2);
+                $perKg = (bool) $muatan[$i['barang_id']]->barang->harga_per_kg;
+                $berat = $perKg ? round(array_sum($i['rincian_berat']), 2) : null;
+                $subtotal = round(($perKg ? $berat : $i['jumlah']) * $i['harga_satuan'], 2);
                 $total += $subtotal;
                 $penjualan->detail()->create([
                     'barang_id' => $i['barang_id'],
                     'jumlah' => $i['jumlah'],
+                    'berat_kg' => $berat,
+                    'rincian_berat' => $perKg ? array_map('floatval', $i['rincian_berat']) : null,
                     'harga_satuan' => $i['harga_satuan'],
                     'subtotal' => $subtotal,
                     'sudah_dicek' => $i['sudah_dicek'] ?? false,

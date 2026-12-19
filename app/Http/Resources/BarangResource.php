@@ -19,6 +19,7 @@ class BarangResource extends JsonResource
             'merek' => $this->merek,
             'satuan' => $this->satuan?->nama,
             'harga_jual' => $this->harga_jual !== null ? (float) $this->harga_jual : null,
+            'harga_per_kg' => (bool) $this->harga_per_kg, // true: harga_jual per kg, stok dalam bal
             'stok' => (float) $this->stok,
             'stok_minimum' => (float) $this->stok_minimum,
             'status_stok' => $this->status_stok,
