@@ -166,7 +166,7 @@
                     <li class="flex items-center gap-3 rounded-xl border border-garis p-3">
                         <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-sky-50 text-langit"><x-ikon nama="truk" /></span>
                         <div class="min-w-0 flex-1">
-                            <p class="truncate text-sm font-semibold">{{ $p->rute?->nama ?: $p->rute?->kode }}</p>
+                            <a href="{{ route('perjalanan.show', $p) }}" class="block truncate text-sm font-semibold hover:text-biru">{{ $p->rute?->nama ?: $p->rute?->kode }}</a>
                             <p class="text-xs text-redup">{{ F::tanggal($p->tanggal_berangkat ?? $p->tanggal_rencana) }} · {{ $p->muatan_count }} barang · {{ $p->penjualan_count }} nota</p>
                         </div>
                         <span @class(['lencana', 'bg-blue-50 text-biru' => $p->status === 'berjalan', 'bg-slate-100 text-redup' => $p->status !== 'berjalan'])>{{ ucfirst($p->status) }}</span>
@@ -195,7 +195,7 @@
                     <tbody class="divide-y divide-garis">
                         @foreach ($barangMasuk as $m)
                             <tr class="hover:bg-slate-50/60">
-                                <td class="px-6 py-3 font-semibold">{{ $m->no_masuk }}</td>
+                                <td class="px-6 py-3 font-semibold"><a href="{{ route('barang-masuk.show', $m) }}" class="hover:text-biru">{{ $m->no_masuk }}</a></td>
                                 <td class="px-3 py-3 text-redup">{{ F::tanggal($m->tanggal_terima) }}</td>
                                 <td class="px-3 py-3">{{ $m->distributor?->nama ?? '-' }}</td>
                                 <td class="px-3 py-3">{{ $m->detail_count }}</td>

@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\BarangController;
+use App\Http\Controllers\Web\BarangMasukController;
+use App\Http\Controllers\Web\PerjalananController;
 use App\Http\Controllers\Web\DashboardController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,6 +19,11 @@ Route::middleware(['auth', 'peran:pemilik'])->group(function () {
 
     Route::get('/barang/label', [BarangController::class, 'label'])->name('barang.label');
     Route::resource('barang', BarangController::class)->except('destroy');
+
+    Route::get('/barang-masuk', [BarangMasukController::class, 'index'])->name('barang-masuk.index');
+    Route::get('/barang-masuk/{barangMasuk}', [BarangMasukController::class, 'show'])->name('barang-masuk.show');
+    Route::get('/perjalanan', [PerjalananController::class, 'index'])->name('perjalanan.index');
+    Route::get('/perjalanan/{perjalanan}', [PerjalananController::class, 'show'])->name('perjalanan.show');
 
     Route::post('/logout', [AuthController::class, 'keluar'])->name('logout');
 });
