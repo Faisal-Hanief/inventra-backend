@@ -12,6 +12,7 @@ use App\Services\PencocokNama;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use RuntimeException;
+use Throwable;
 
 /**
  * Scan AI: membaca foto nota kuning (penjualan) atau surat jalan (barang masuk),
@@ -44,24 +45,31 @@ Jangan menebak: jika tidak terbaca, isi null.
 TXT;
 
     private const INSTRUKSI_SURAT_JALAN = <<<'TXT'
-Ini foto surat jalan dari distributor yang mengirim barang ke gudang toko Mega Buwana di Lampung.
-Baca isinya dan jawab HANYA dengan JSON berikut, tanpa teks lain:
+Ini foto dokumen pengiriman barang ke gudang toko Mega Buwana (disebut juga Mega Pancing) di Lampung.
+Bisa berupa (a) SURAT JALAN / NOTA dari distributor, atau (b) TANDA TERIMA dari jasa EKSPEDISI
+(kop surat nama ekspedisi, kolom PENGIRIM/PENERIMA, JUMLAH, CARA PACKING, NAMA BARANG).
+Jawab HANYA dengan JSON berikut, tanpa teks lain:
 {
-  "nama_distributor": string|null,  // nama perusahaan pengirim di kop surat
-  "kota_asal": string|null,
-  "no_surat_jalan": string|null,
-  "tanggal": "YYYY-MM-DD"|null,
+  "jenis_dokumen": "surat_jalan"|"tanda_terima_ekspedisi",
+  "nama_distributor": string|null,  // (a) nama perusahaan di kop; (b) isi kolom PENGIRIM (bukan nama ekspedisi)
+  "kota_asal": string|null,         // kota pengirim
+  "no_surat_jalan": string|null,    // hanya untuk (a)
+  "nama_ekspedisi": string|null,    // hanya untuk (b): nama ekspedisi di kop
+  "no_tanda_terima": string|null,   // hanya untuk (b): nomor dokumen ekspedisi
+  "tanggal": "YYYY-MM-DD"|null,     // tahun 2 digit "26" berarti 2026; jika tahun tidak jelas, isi null
   "nama_pengantar": string|null,    // sopir/pengirim jika tertulis
   "no_kendaraan": string|null,
-  "nama_ekspedisi": string|null,
   "items": [
-    {"nama": string, "jumlah": number, "satuan": string|null, "jumlah_kemasan": number|null, "satuan_kemasan": string|null, "berat_kg": number|null}
+    {"nama": string, "jumlah": number|null, "satuan": string|null, "jumlah_kemasan": number|null, "satuan_kemasan": string|null, "berat_kg": number|null}
   ],
-  "catatan_pembacaan": string|null
+  "catatan_pembacaan": string|null  // sebutkan bagian yang tidak terbaca/meragukan, dalam bahasa Indonesia singkat
 }
-Aturan: jumlah boleh desimal. Jika ada kolom banyak kemasan (mis. "25 BAL") isi jumlah_kemasan=25 dan satuan_kemasan="bal";
-jika ada kolom KG isi berat_kg. "jumlah" = angka di kolom satuan utama (mis. kg atau pcs).
-Jangan menebak: jika tidak terbaca, isi null.
+Aturan:
+- "jumlah" = angka pada satuan utama (kg, pcs, roll). Jika dokumen hanya menulis banyak kemasan (mis. "10 bal"),
+  isi jumlah_kemasan=10, satuan_kemasan="bal", dan "jumlah"=null.
+- Jika ada kolom KG, isi berat_kg. Jumlah boleh desimal.
+- Tulisan tangan: salin apa adanya (mis. "Waring 100 mtr"), jangan diganti nama lain.
+- Abaikan stempel seperti "ISI TIDAK DIPERIKSA". Jangan menebak: jika tidak terbaca, isi null.
 TXT;
 
     /** POST /api/v1/scan  (multipart) foto, jenis: nota_penjualan|surat_jalan, perjalanan_id?, distributor_id? */
@@ -91,6 +99,11 @@ TXT;
         } catch (RuntimeException $e) {
             $scan->update(['status' => 'gagal', 'error' => $e->getMessage()]);
             return $this->gagal($e->getMessage(), 422);
+        } catch (Throwable $e) {
+            // Error tak terduga tetap dicatat agar bisa dianalisis (akurasi & keandalan Scan AI)
+            report($e);
+            $scan->update(['status' => 'gagal', 'error' => mb_substr(class_basename($e) . ': ' . $e->getMessage(), 0, 500)]);
+            return $this->gagal('Scan gagal karena kesalahan tak terduga. Coba lagi atau isi manual.', 500);
         }
 
         $scan->update(['status' => 'berhasil', 'hasil_json' => $hasil]);

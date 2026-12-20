@@ -39,6 +39,7 @@ return [
     'gemini' => [
         'key' => env('GEMINI_API_KEY'),
         'model' => env('GEMINI_MODEL', 'gemini-flash-latest'),
+        'model_cadangan' => env('GEMINI_MODEL_CADANGAN'), // dipakai bila model utama sibuk
     ],
 
 ];

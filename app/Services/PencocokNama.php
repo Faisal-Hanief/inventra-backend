@@ -74,13 +74,34 @@ class PencocokNama
         return $terbaik && $nilai >= 60 ? $this->bentuk($terbaik, (int) round($nilai), 'kemiripan') : null;
     }
 
+    /** "CV Adika Makmur Prakasa" -> "amp"; badan usaha (CV/PT/UD/TB/Toko) diabaikan. */
+    public static function inisial(string $s): string
+    {
+        $kata = array_filter(explode(' ', self::normal($s)), fn ($k) => ! in_array($k, ['cv', 'pt', 'ud', 'tb', 'toko', 'tk']));
+        return implode('', array_map(fn ($k) => $k[0], $kata));
+    }
+
+    /** Skor nama + kemungkinan singkatan: "CV AM" cocok ke "CV Adika Makmur Prakasa" (skor 70, tetap perlu dicek). */
+    public static function skorNama(string $teks, string $calon): float
+    {
+        $skor = self::skor($teks, $calon);
+        $kata = array_values(array_filter(explode(' ', self::normal($teks)), fn ($k) => ! in_array($k, ['cv', 'pt', 'ud', 'tb', 'toko', 'tk'])));
+        $singkat = implode('', $kata);
+        $tampakSingkatan = $kata !== [] && preg_match('/^[a-z]{2,4}$/', $singkat)
+            && (count($kata) === 1 || max(array_map('strlen', $kata)) === 1);
+        if ($tampakSingkatan && str_starts_with(self::inisial($calon), $singkat)) {
+            $skor = max($skor, 70);
+        }
+        return $skor;
+    }
+
     /** Cari baris paling mirip dari daftar ($kolom = nama kolom teks). */
     public static function terdekat(?string $teks, Collection $daftar, string $kolom, int $minimal = 60): ?array
     {
         if (! $teks) {
             return null;
         }
-        $hasil = $daftar->map(fn ($r) => ['baris' => $r, 'skor' => self::skor($teks, (string) $r->{$kolom})])
+        $hasil = $daftar->map(fn ($r) => ['baris' => $r, 'skor' => self::skorNama($teks, (string) $r->{$kolom})])
             ->sortByDesc('skor')->first();
 
         return $hasil && $hasil['skor'] >= $minimal
