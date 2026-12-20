@@ -60,7 +60,7 @@
                     @foreach ($grup['isi'] as [$label, $rute, $ikon])
                         @php
                             $ada = Route::has($rute);
-                            $aktif = $ada && request()->routeIs(\Illuminate\Support\Str::beforeLast($rute, '.') . '*');
+                            $aktif = $ada && request()->routeIs(str_contains($rute, '.') ? \Illuminate\Support\Str::beforeLast($rute, '.') . '.*' : $rute);
                         @endphp
                         @if ($ada)
                             <a href="{{ route($rute) }}"
