@@ -19,4 +19,9 @@ class PenyesuaianStok extends Model
     {
         return $this->belongsTo(Barang::class);
     }
+
+    public function pelaku(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'dilakukan_oleh');
+    }
 }

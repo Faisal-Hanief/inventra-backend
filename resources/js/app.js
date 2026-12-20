@@ -32,3 +32,38 @@ semua?.addEventListener('change', () => {
     perbaruiPilihan();
 });
 kotak.forEach((k) => k.addEventListener('change', perbaruiPilihan));
+
+// Penyesuaian stok: tampilkan stok sistem & selisih secara langsung
+const pilihBarang = document.querySelector('[data-pilih-barang]');
+const isianFisik = document.querySelector('[data-stok-fisik]');
+
+function angkaId(n) {
+    return n.toLocaleString('id-ID', { maximumFractionDigits: 2 });
+}
+
+function perbaruiSelisih() {
+    const opsi = pilihBarang?.selectedOptions[0];
+    const elSistem = document.querySelector('[data-stok-sistem]');
+    const elSelisih = document.querySelector('[data-selisih]');
+    if (!opsi || !opsi.value) {
+        elSistem.textContent = '-';
+        elSelisih.textContent = '-';
+        return;
+    }
+    const sistem = parseFloat(opsi.dataset.stok);
+    elSistem.textContent = `${angkaId(sistem)} ${opsi.dataset.satuan}`;
+    if (isianFisik.value === '') {
+        elSelisih.textContent = '-';
+        elSelisih.className = 'mt-0.5 text-lg font-bold';
+        return;
+    }
+    const selisih = Math.round((parseFloat(isianFisik.value) - sistem) * 100) / 100;
+    elSelisih.textContent = `${selisih > 0 ? '+' : ''}${angkaId(selisih)}`;
+    elSelisih.className = `mt-0.5 text-lg font-bold ${selisih > 0 ? 'text-aman' : selisih < 0 ? 'text-habis' : 'text-redup'}`;
+}
+
+if (pilihBarang && isianFisik) {
+    pilihBarang.addEventListener('change', perbaruiSelisih);
+    isianFisik.addEventListener('input', perbaruiSelisih);
+    perbaruiSelisih();
+}

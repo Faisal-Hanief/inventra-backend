@@ -13,6 +13,8 @@
 <x-layouts.app :judul="$barang->nama" :subjudul="$barang->kode_barang . ($barang->merek ? ' · ' . $barang->merek : '')">
     <x-slot:aksi>
         <a href="{{ route('barang.label', ['id' => [$barang->id]]) }}" target="_blank" class="tombol-garis">Cetak label</a>
+        <a href="{{ route('penyesuaian.index', ['barang' => $barang->id]) }}" class="tombol-garis">Sesuaikan stok</a>
+        <a href="{{ route('mutasi.index', ['barang' => $barang->id]) }}" class="tombol-garis">Semua riwayat</a>
         <a href="{{ route('barang.edit', $barang) }}" class="tombol-utama">Ubah</a>
     </x-slot:aksi>
 

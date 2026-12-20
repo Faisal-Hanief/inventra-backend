@@ -4,6 +4,7 @@ use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\BarangController;
 use App\Http\Controllers\Web\BarangMasukController;
 use App\Http\Controllers\Web\PerjalananController;
+use App\Http\Controllers\Web\StokController;
 use App\Http\Controllers\Web\DashboardController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +25,10 @@ Route::middleware(['auth', 'peran:pemilik'])->group(function () {
     Route::get('/barang-masuk/{barangMasuk}', [BarangMasukController::class, 'show'])->name('barang-masuk.show');
     Route::get('/perjalanan', [PerjalananController::class, 'index'])->name('perjalanan.index');
     Route::get('/perjalanan/{perjalanan}', [PerjalananController::class, 'show'])->name('perjalanan.show');
+
+    Route::get('/mutasi', [StokController::class, 'mutasi'])->name('mutasi.index');
+    Route::get('/penyesuaian', [StokController::class, 'penyesuaian'])->name('penyesuaian.index');
+    Route::post('/penyesuaian', [StokController::class, 'simpanPenyesuaian'])->name('penyesuaian.store');
 
     Route::post('/logout', [AuthController::class, 'keluar'])->name('logout');
 });
