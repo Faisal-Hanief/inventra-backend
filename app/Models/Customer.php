@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Customer extends Model
 {
@@ -25,5 +26,10 @@ class Customer extends Model
     public function rute(): BelongsTo
     {
         return $this->belongsTo(Rute::class);
+    }
+
+    public function penjualan(): HasMany
+    {
+        return $this->hasMany(Penjualan::class);
     }
 }

@@ -121,6 +121,11 @@
                     <x-ikon nama="centang" />{{ session('sukses') }}
                 </div>
             @endif
+            @error('hapus')
+                <div class="flex items-center gap-2 rounded-xl border border-habis/20 bg-habis-bg px-4 py-3 text-sm font-medium text-habis">
+                    <x-ikon nama="peringatan" />{{ $message }}
+                </div>
+            @enderror
             {{ $slot }}
         </main>
     </div>
