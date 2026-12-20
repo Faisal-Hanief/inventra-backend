@@ -113,7 +113,48 @@
                     <p class="truncate text-xs text-redup sm:text-sm">{{ $subjudul }}</p>
                 @endif
             </div>
-            <div class="ml-auto flex items-center gap-2">{{ $aksi ?? '' }}</div>
+            <div class="ml-auto flex items-center gap-2">
+                {{ $aksi ?? '' }}
+                @php
+                    $gayaNotif = [
+                        'habis' => ['bg-habis-bg text-habis', 'peringatan'],
+                        'menipis' => ['bg-menipis-bg text-menipis', 'peringatan'],
+                        'selisih' => ['bg-menipis-bg text-menipis', 'masuk'],
+                        'perjalanan' => ['bg-blue-50 text-biru', 'truk'],
+                    ];
+                @endphp
+                <details class="relative" data-lonceng>
+                    <summary class="relative grid size-10 cursor-pointer list-none place-items-center rounded-xl border border-garis bg-white text-redup hover:text-teks" aria-label="Notifikasi">
+                        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                        @if (count($notifikasi ?? []))
+                            <span class="absolute -top-1.5 -right-1.5 grid min-w-5 place-items-center rounded-full bg-habis px-1 text-[11px] leading-5 font-bold text-white">{{ count($notifikasi) > 99 ? '99+' : count($notifikasi) }}</span>
+                        @endif
+                    </summary>
+                    <div class="absolute right-0 z-30 mt-2 w-[22rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-garis bg-white shadow-xl">
+                        <div class="flex items-center justify-between border-b border-garis px-4 py-3">
+                            <p class="font-bold">Notifikasi</p>
+                            <p class="text-xs text-redup">{{ count($notifikasi ?? []) }} perlu perhatian</p>
+                        </div>
+                        <div class="max-h-96 divide-y divide-garis overflow-y-auto">
+                            @forelse ($notifikasi ?? [] as $n)
+                                @php [$kelas, $ikon] = $gayaNotif[$n['jenis']] ?? ['bg-slate-100 text-redup', 'peringatan']; @endphp
+                                <a href="{{ $n['url'] }}" class="flex gap-3 px-4 py-3 hover:bg-slate-50">
+                                    <span class="grid size-9 shrink-0 place-items-center rounded-xl {{ $kelas }}"><x-ikon :nama="$ikon" class="size-4" /></span>
+                                    <span class="min-w-0">
+                                        <span class="block text-sm font-semibold">{{ $n['judul'] }}</span>
+                                        <span class="block text-xs text-redup">{{ $n['isi'] }}</span>
+                                    </span>
+                                </a>
+                            @empty
+                                <div class="flex flex-col items-center gap-2 px-4 py-10 text-center text-sm text-redup">
+                                    <span class="grid size-10 place-items-center rounded-full bg-aman-bg text-aman"><x-ikon nama="centang" /></span>
+                                    Semua aman. Tidak ada yang perlu diperhatikan.
+                                </div>
+                            @endforelse
+                        </div>
+                    </div>
+                </details>
+            </div>
         </header>
 
         <main class="mx-auto max-w-7xl space-y-6 p-4 sm:p-8">

@@ -67,3 +67,10 @@ if (pilihBarang && isianFisik) {
     isianFisik.addEventListener('input', perbaruiSelisih);
     perbaruiSelisih();
 }
+
+// Tutup panel notifikasi saat klik di luar
+document.addEventListener('click', (e) => {
+    document.querySelectorAll('[data-lonceng][open]').forEach((el) => {
+        if (!el.contains(e.target)) el.removeAttribute('open');
+    });
+});

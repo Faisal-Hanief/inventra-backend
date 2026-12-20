@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Services\Notifikasi;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +21,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Lonceng notifikasi di header web (hanya untuk halaman yang memakai layout utama).
+        View::composer('components.layouts.app', function ($view) {
+            $view->with('notifikasi', auth()->check() ? Notifikasi::daftar() : []);
+        });
     }
 }
