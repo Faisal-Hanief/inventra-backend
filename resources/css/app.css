@@ -3,7 +3,47 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/* Warna sama dengan aplikasi mobile (lib/core/theme.dart) */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+    --color-navy: #1e3a8a;
+    --color-biru: #2563eb;
+    --color-langit: #0ea5e9;
+    --color-latar: #f4f7fc;
+    --color-teks: #0f172a;
+    --color-redup: #64748b;
+    --color-garis: #e2e8f0;
+
+    --color-aman: #15803d;
+    --color-aman-bg: #dcfce7;
+    --color-menipis: #b45309;
+    --color-menipis-bg: #fef3c7;
+    --color-habis: #b91c1c;
+    --color-habis-bg: #fee2e2;
+
+    --shadow-lembut: 0 4px 16px rgb(15 23 42 / 0.06);
+}
+
+/* Komponen kecil yang dipakai berulang di halaman web */
+@utility kartu {
+    @apply rounded-2xl border border-garis bg-white shadow-lembut;
+}
+@utility gradien {
+    background-image: linear-gradient(120deg, var(--color-navy), var(--color-biru) 60%, var(--color-langit));
+}
+@utility isian {
+    @apply w-full rounded-xl border border-garis bg-slate-50 px-4 py-3 text-sm text-teks outline-none transition placeholder:text-slate-400 focus:border-biru focus:bg-white focus:ring-4 focus:ring-biru/10;
+}
+@utility tombol {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:opacity-50;
+}
+@utility tombol-utama {
+    @apply tombol gradien text-white shadow-lg shadow-biru/20 hover:brightness-110;
+}
+@utility tombol-garis {
+    @apply tombol border border-garis bg-white text-teks hover:bg-slate-50;
+}
+@utility lencana {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
 }

@@ -14,6 +14,9 @@ class CekPeran
         $user = $request->user();
 
         if (! $user || ! in_array($user->role, $peran, true)) {
+            if (! $request->is('api/*')) {
+                abort(403, 'Halaman ini hanya untuk ' . str_replace('_', ' ', implode(' / ', $peran)) . '.');
+            }
             return response()->json([
                 'success' => false,
                 'message' => 'Fitur ini hanya untuk ' . str_replace('_', ' ', implode(' / ', $peran)) . '.',
