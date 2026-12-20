@@ -127,6 +127,18 @@ class RuteController extends Controller
         return redirect()->route('rute.index', ['rute' => $rute])->with('sukses', 'Toko dihapus.');
     }
 
+    /** Simpan lokasi toko dari peta web. */
+    public function lokasiToko(Request $request, Customer $toko): RedirectResponse
+    {
+        $data = $request->validate([
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+        ]);
+        $toko->update($data);
+
+        return redirect()->route('rute.index', ['rute' => $toko->rute_id])->with('sukses', "Lokasi {$toko->nama_toko} disimpan.");
+    }
+
     private function urutanAkhir(int|string $ruteId): int
     {
         return (int) Customer::where('rute_id', $ruteId)->max('urutan') + 1;

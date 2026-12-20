@@ -27,7 +27,7 @@
                     'border-transparent gradien text-white shadow-lg shadow-biru/20' => $lap['jenis'] === $k,
                     'border-garis bg-white hover:border-biru/40' => $lap['jenis'] !== $k,
                 ])>
-                <p class="font-bold">{{ \Illuminate\Support\Str::after($label, 'Laporan ') }}</p>
+                <p class="font-bold">{{ ucfirst(\Illuminate\Support\Str::after($label, 'Laporan ')) }}</p>
                 <p @class(['text-xs', 'text-white/75' => $lap['jenis'] === $k, 'text-redup' => $lap['jenis'] !== $k])>
                     {{ ['stok' => 'Posisi stok saat ini', 'penjualan' => 'Nota & omzet per barang', 'barang-masuk' => 'Penerimaan dari distributor', 'mutasi' => 'Stok awal, masuk, keluar, akhir'][$k] }}
                 </p>

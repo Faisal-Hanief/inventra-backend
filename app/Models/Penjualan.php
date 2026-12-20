@@ -41,4 +41,9 @@ class Penjualan extends Model
     {
         return $this->hasMany(PenjualanDetail::class);
     }
+
+    public function pencatat(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'dicatat_oleh');
+    }
 }

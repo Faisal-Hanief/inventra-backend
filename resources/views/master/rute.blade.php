@@ -4,6 +4,7 @@
     $koordinatLama = $tokoForm && $tokoForm->latitude !== null ? $tokoForm->latitude . ', ' . $tokoForm->longitude : null;
 @endphp
 <x-layouts.app judul="Rute & toko" subjudul="Rute pengiriman dan urutan kunjungan toko langganan">
+    @push('kepala') @vite('resources/js/peta.js') @endpush
     <section class="grid gap-6 xl:grid-cols-3">
         <div class="space-y-4">
             {{-- Daftar rute --}}
@@ -109,6 +110,46 @@
                             </tbody>
                         </table>
                     </div>
+                </div>
+
+                {{-- Peta rute --}}
+                @php
+                    $dataPeta = $toko->values()->map(fn ($t, $i) => [
+                        'id' => $t->id, 'no' => $i + 1, 'nama' => $t->nama_toko, 'daerah' => $t->daerah,
+                        'lat' => $t->latitude, 'lng' => $t->longitude,
+                    ]);
+                    $belum = $toko->whereNull('latitude')->count();
+                @endphp
+                <div class="kartu overflow-hidden">
+                    <div class="flex flex-wrap items-center gap-2 px-6 pt-6 pb-4">
+                        <div>
+                            <h2 class="font-bold">Peta rute {{ $pilih->kode }}</h2>
+                            <p class="text-sm text-redup">{{ $toko->count() - $belum }} dari {{ $toko->count() }} toko sudah punya lokasi</p>
+                        </div>
+                    </div>
+                    <div id="peta-rute" class="z-0 h-96 w-full border-y border-garis" data-toko="{{ json_encode($dataPeta) }}"></div>
+                    <form method="POST" id="form-lokasi" data-aksi="{{ route('toko.lokasi', '__ID__') }}" class="space-y-3 p-5">
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="latitude"><input type="hidden" name="longitude">
+                        <div class="grid gap-3 lg:grid-cols-[1fr_1fr_auto]">
+                            <select class="isian" data-pilih-toko @disabled($toko->isEmpty())>
+                                <option value="">Tandai lokasi untuk toko…</option>
+                                @foreach ($toko as $t)
+                                    <option value="{{ $t->id }}">{{ $loop->iteration }}. {{ $t->nama_toko }}{{ $t->latitude === null ? ' (belum ditandai)' : '' }}</option>
+                                @endforeach
+                            </select>
+                            <div class="flex gap-2">
+                                <input class="isian" placeholder="Cari daerah, mis. Simpang Pematang" data-cari-daerah>
+                                <button type="button" class="tombol-garis" data-tombol-cari>Cari</button>
+                            </div>
+                            <button type="button" class="tombol-garis" data-lokasi-saya>Lokasi saya</button>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <p class="flex-1 text-sm text-redup" data-info-lokasi>Pilih toko, cari daerahnya, lalu klik peta tepat di lokasi toko.</p>
+                            <button class="tombol-utama" data-simpan-lokasi disabled>Simpan lokasi</button>
+                        </div>
+                    </form>
                 </div>
 
                 {{-- Form toko --}}

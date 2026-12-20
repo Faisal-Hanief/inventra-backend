@@ -31,6 +31,7 @@
     <title>{{ $judul }} · INVENTRA</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 17 4.6 12 7.2 7 4.6Z' fill='%230ea5e9'/%3E%3Cpath d='M7 4.6 12 7.2 12 8.6 7 6Z' fill='%231e3a8a'/%3E%3Cpath d='M17 4.6 12 7.2 12 8.6 17 6Z' fill='%232563eb'/%3E%3Crect x='9.5' y='10.5' width='5' height='11.5' rx='2.5' fill='%231e3a8a'/%3E%3C/svg%3E">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('kepala')
 </head>
 <body class="min-h-screen bg-latar font-sans text-teks antialiased">
 

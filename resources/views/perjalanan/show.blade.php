@@ -102,6 +102,10 @@
                                 @endforeach
                             </table>
                             @if ($n->catatan)<p class="mt-2 text-xs text-redup">Catatan: {{ $n->catatan }}</p>@endif
+                            <div class="mt-3 flex gap-2 border-t border-garis pt-3">
+                                <a href="{{ route('penjualan.nota', $n) }}" target="_blank" class="tombol-garis py-1.5 text-xs">Lihat nota PDF</a>
+                                <a href="{{ route('penjualan.nota', [$n, 'unduh' => 1]) }}" class="tombol-garis py-1.5 text-xs">Unduh</a>
+                            </div>
                         </div>
                     </details>
                 @empty

@@ -64,6 +64,7 @@ Route::prefix('v1')->group(function () {
         Route::middleware('peran:pemilik')->group(function () {
             Route::patch('barang/{barang}/stok-minimum', [BarangController::class, 'updateStokMinimum']);
             Route::post('perjalanan/{perjalanan}/penjualan', [PenjualanController::class, 'store']);
+            Route::get('penjualan/{penjualan}/nota', fn (\App\Models\Penjualan $penjualan) => \App\Services\NotaPdf::buat($penjualan));
             Route::post('penyesuaian-stok', [StokController::class, 'sesuaikan']);
             Route::patch('customer/{customer}/lokasi', [MasterController::class, 'lokasiCustomer']);
         });

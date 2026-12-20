@@ -30,6 +30,7 @@ Route::middleware(['auth', 'peran:pemilik'])->group(function () {
     Route::get('/barang-masuk/{barangMasuk}', [BarangMasukController::class, 'show'])->name('barang-masuk.show');
     Route::get('/perjalanan', [PerjalananController::class, 'index'])->name('perjalanan.index');
     Route::get('/perjalanan/{perjalanan}', [PerjalananController::class, 'show'])->name('perjalanan.show');
+    Route::get('/penjualan/{penjualan}/nota', fn (\App\Models\Penjualan $penjualan) => \App\Services\NotaPdf::buat($penjualan, request()->boolean('unduh')))->name('penjualan.nota');
 
     Route::get('/mutasi', [StokController::class, 'mutasi'])->name('mutasi.index');
     Route::get('/penyesuaian', [StokController::class, 'penyesuaian'])->name('penyesuaian.index');
@@ -52,6 +53,7 @@ Route::middleware(['auth', 'peran:pemilik'])->group(function () {
     Route::post('/toko', [RuteController::class, 'simpanToko'])->name('toko.store');
     Route::put('/toko/{toko}', [RuteController::class, 'simpanToko'])->name('toko.update');
     Route::patch('/toko/{toko}/geser', [RuteController::class, 'geserToko'])->name('toko.geser');
+    Route::patch('/toko/{toko}/lokasi', [RuteController::class, 'lokasiToko'])->name('toko.lokasi');
     Route::delete('/toko/{toko}', [RuteController::class, 'hapusToko'])->name('toko.destroy');
 
     Route::get('/jenis-satuan', [JenisSatuanController::class, 'index'])->name('jenis.index');
