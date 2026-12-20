@@ -6,6 +6,7 @@ use App\Http\Controllers\Web\BarangMasukController;
 use App\Http\Controllers\Web\PerjalananController;
 use App\Http\Controllers\Web\StokController;
 use App\Http\Controllers\Web\DashboardController;
+use App\Http\Controllers\Web\LaporanController;
 use Illuminate\Support\Facades\Route;
 
 // Web hanya untuk pemilik. Petugas gudang memakai aplikasi mobile.
@@ -29,6 +30,10 @@ Route::middleware(['auth', 'peran:pemilik'])->group(function () {
     Route::get('/mutasi', [StokController::class, 'mutasi'])->name('mutasi.index');
     Route::get('/penyesuaian', [StokController::class, 'penyesuaian'])->name('penyesuaian.index');
     Route::post('/penyesuaian', [StokController::class, 'simpanPenyesuaian'])->name('penyesuaian.store');
+
+    Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+    Route::get('/laporan/pdf', [LaporanController::class, 'pdf'])->name('laporan.pdf');
+    Route::get('/laporan/excel', [LaporanController::class, 'excel'])->name('laporan.excel');
 
     Route::post('/logout', [AuthController::class, 'keluar'])->name('logout');
 });

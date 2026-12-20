@@ -28,4 +28,9 @@ class BarangMasukDetail extends Model
     {
         return $this->belongsTo(Barang::class);
     }
+
+    public function barangMasuk(): BelongsTo
+    {
+        return $this->belongsTo(BarangMasuk::class);
+    }
 }
