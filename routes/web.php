@@ -54,6 +54,7 @@ Route::middleware(['auth', 'peran:pemilik'])->group(function () {
     Route::put('/toko/{toko}', [RuteController::class, 'simpanToko'])->name('toko.update');
     Route::patch('/toko/{toko}/geser', [RuteController::class, 'geserToko'])->name('toko.geser');
     Route::patch('/toko/{toko}/lokasi', [RuteController::class, 'lokasiToko'])->name('toko.lokasi');
+    Route::patch('/toko/{toko}/aktif', [RuteController::class, 'aktifToko'])->name('toko.aktif');
     Route::delete('/toko/{toko}', [RuteController::class, 'hapusToko'])->name('toko.destroy');
 
     Route::get('/jenis-satuan', [JenisSatuanController::class, 'index'])->name('jenis.index');

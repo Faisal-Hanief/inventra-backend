@@ -99,8 +99,16 @@
                                         </td>
                                         <td class="px-5 py-3 text-right whitespace-nowrap">
                                             <a href="{{ route('rute.index', ['rute' => $pilih->id, 'ubah_toko' => $t->id]) }}#form-toko" class="mr-3 text-sm font-semibold text-biru hover:underline">Ubah</a>
+                                            {{-- Semua toko bisa dinonaktifkan; hapus hanya untuk toko yang belum punya nota (riwayat tetap utuh) --}}
+                                            <form method="POST" action="{{ route('toko.aktif', $t) }}" class="mr-3 inline"
+                                                onsubmit="return confirm(@js(($t->is_active ? 'Nonaktifkan' : 'Aktifkan lagi') . ' toko ' . $t->nama_toko . '?'))">
+                                                @csrf @method('PATCH')
+                                                <button class="text-sm font-semibold {{ $t->is_active ? 'text-redup hover:text-teks' : 'text-aman' }} hover:underline">{{ $t->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+                                            </form>
                                             @if ($t->penjualan_count === 0)
-                                                <x-form.hapus :aksi="route('toko.destroy', $t)" :pesan="'Hapus toko ' . $t->nama_toko . '?'" />
+                                                <x-form.hapus :aksi="route('toko.destroy', $t)" :pesan="'Hapus toko ' . $t->nama_toko . '? Toko ini belum punya nota.'" />
+                                            @else
+                                                <span class="cursor-help text-sm font-semibold text-slate-300" title="Tidak bisa dihapus: sudah ada {{ $t->penjualan_count }} nota penjualan">Hapus</span>
                                             @endif
                                         </td>
                                     </tr>

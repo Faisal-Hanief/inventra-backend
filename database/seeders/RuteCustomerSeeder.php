@@ -33,9 +33,6 @@ class RuteCustomerSeeder extends Seeder
                 ['Hi. Noval', 'Way Tebu'],
                 ['Wahid', 'Giham'],
                 ['Hi. Tarhim', 'Giham'],
-                // Dari contoh nota mitra sebelumnya; rutenya perlu dikonfirmasi
-                ['Arno', 'P.U.A', 'pesan_dulu'],
-                ['Bu Rebar (Ira)', 'Gedung Ram', 'pesan_dulu'],
             ],
             'B' => [
                 ['Agus', 'Brabasan'],

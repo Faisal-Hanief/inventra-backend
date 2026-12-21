@@ -116,6 +116,15 @@ class RuteController extends Controller
         return redirect()->route('rute.index', ['rute' => $toko->rute_id]);
     }
 
+    /** Nonaktifkan / aktifkan lagi toko (untuk toko yang sudah punya nota). */
+    public function aktifToko(Customer $toko): RedirectResponse
+    {
+        $toko->update(['is_active' => ! $toko->is_active]);
+
+        return redirect()->route('rute.index', ['rute' => $toko->rute_id])
+            ->with('sukses', "Toko {$toko->nama_toko} " . ($toko->is_active ? 'diaktifkan lagi.' : 'dinonaktifkan. Riwayat notanya tetap tersimpan.'));
+    }
+
     public function hapusToko(Customer $toko): RedirectResponse
     {
         if ($toko->penjualan()->exists()) {

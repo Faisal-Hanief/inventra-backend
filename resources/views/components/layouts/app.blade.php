@@ -103,7 +103,7 @@
     </aside>
 
     <div class="lg:pl-64">
-        <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-garis bg-white/85 px-4 py-3 backdrop-blur sm:px-8">
+        <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-garis bg-white px-4 py-3 sm:px-8">
             <button class="rounded-lg p-2 text-redup hover:bg-slate-100 lg:hidden" data-buka-menu aria-label="Buka menu">
                 <x-ikon nama="menu" />
             </button>
