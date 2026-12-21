@@ -121,23 +121,28 @@ if (kotakCari && badanTabel) {
     async function cari() {
         const kata = kotakCari.value.trim();
         if (!kata) {
-            // Kembali ke daftar awal (dengan paginasi)
+            // Batalkan pencarian yang masih berjalan agar responsnya tidak menimpa daftar awal
+            permintaan?.abort();
+            permintaan = null;
             badanTabel.innerHTML = isiAwal;
             if (infoCari) infoCari.textContent = teksAwal;
             paginasi?.classList.remove('hidden');
             return;
         }
         permintaan?.abort(); // batalkan pencarian lama yang belum selesai
-        permintaan = new AbortController();
+        const ini = new AbortController();
+        permintaan = ini;
         if (infoCari) infoCari.textContent = 'Mencari…';
 
         const param = new URLSearchParams(new FormData(formCari));
         try {
             const res = await fetch(`${kotakCari.dataset.cariLangsung}?${param}`, {
                 headers: { Accept: 'application/json' },
-                signal: permintaan.signal,
+                signal: ini.signal,
             });
             const json = await res.json();
+            // Abaikan respons yang sudah tidak relevan (kotak dikosongkan / ada pencarian lebih baru)
+            if (permintaan !== ini) return;
             if (json.status !== 'success') throw new Error(json.message);
             badanTabel.innerHTML = json.data.length
                 ? json.data.map(baris).join('')
@@ -146,7 +151,7 @@ if (kotakCari && badanTabel) {
             paginasi?.classList.add('hidden');
             hubungkanPilihan();
         } catch (e) {
-            if (e.name !== 'AbortError' && infoCari) infoCari.textContent = 'Pencarian gagal. Coba lagi.';
+            if (e.name !== 'AbortError' && permintaan === ini && infoCari) infoCari.textContent = 'Pencarian gagal. Coba lagi.';
         }
     }
 
