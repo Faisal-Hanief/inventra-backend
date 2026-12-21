@@ -18,7 +18,8 @@
     {{-- Filter --}}
     <form method="GET" class="kartu flex flex-col gap-3 p-4 lg:flex-row lg:items-center">
         <input type="hidden" name="status" value="{{ $status === 'semua' ? '' : $status }}">
-        <input name="cari" value="{{ request('cari') }}" placeholder="Cari kode, ukuran, merek, atau jenis…" class="isian lg:max-w-sm">
+        <input name="cari" value="{{ request('cari') }}" placeholder="Ketik untuk mencari kode, ukuran, merek, jenis…" class="isian lg:max-w-sm"
+            autocomplete="off" data-cari-langsung="{{ route('barang.data') }}">
         <select name="jenis" class="isian lg:max-w-56" onchange="this.form.submit()">
             <option value="">Semua jenis</option>
             @foreach ($jenis as $j)
@@ -45,7 +46,7 @@
     {{-- Tabel --}}
     <form method="GET" action="{{ route('barang.label') }}" target="_blank" class="kartu overflow-hidden" id="form-label">
         <div class="flex flex-wrap items-center gap-3 border-b border-garis px-5 py-3">
-            <p class="text-sm text-redup">{{ $barang->total() }} barang</p>
+            <p class="text-sm text-redup" data-info-cari>{{ $barang->total() }} barang</p>
             <div class="ml-auto flex items-center gap-2">
                 <span class="hidden text-sm text-redup" data-jumlah-pilih></span>
                 <button class="tombol-garis py-2" data-tombol-label disabled>Cetak label terpilih</button>
@@ -66,7 +67,7 @@
                         <th class="px-5 py-3"></th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-garis">
+                <tbody class="divide-y divide-garis" data-baris-barang>
                     @forelse ($barang as $b)
                         <tr class="hover:bg-slate-50/60">
                             <td class="py-3 pl-5"><input type="checkbox" name="id[]" value="{{ $b->id }}" class="size-4 accent-biru" data-pilih aria-label="Pilih {{ $b->nama }}"></td>
@@ -99,7 +100,7 @@
             </table>
         </div>
         @if ($barang->hasPages())
-            <div class="border-t border-garis px-5 py-3">{{ $barang->links() }}</div>
+            <div class="border-t border-garis px-5 py-3" data-paginasi>{{ $barang->links() }}</div>
         @endif
     </form>
 </x-layouts.app>

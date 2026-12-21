@@ -7,6 +7,8 @@ use App\Models\Barang;
 use App\Models\JenisBarang;
 use App\Models\Satuan;
 use App\Services\StokService;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,27 +19,7 @@ class BarangController extends Controller
 {
     public function index(Request $request): View
     {
-        $q = Barang::with(['jenisBarang', 'satuan'])
-            ->where('is_active', $request->query('status') !== 'nonaktif');
-
-        if ($s = trim((string) $request->query('cari'))) {
-            $q->where(function ($w) use ($s) {
-                $w->where('kode_barang', 'like', "%{$s}%")
-                    ->orWhere('ukuran', 'like', "%{$s}%")
-                    ->orWhere('merek', 'like', "%{$s}%")
-                    ->orWhereHas('jenisBarang', fn ($j) => $j->where('nama', 'like', "%{$s}%"));
-            });
-        }
-        if ($jenis = $request->query('jenis')) {
-            $q->where('jenis_barang_id', $jenis);
-        }
-        match ($request->query('status')) {
-            'habis' => $q->where('stok', '<=', 0),
-            'menipis' => $q->where('stok', '>', 0)->whereColumn('stok', '<=', 'stok_minimum'),
-            'aman' => $q->whereColumn('stok', '>', 'stok_minimum'),
-            'perlu' => $q->whereColumn('stok', '<=', 'stok_minimum'),
-            default => null,
-        };
+        $q = $this->saring($request);
 
         $aktif = Barang::where('is_active', true);
 
@@ -51,6 +33,34 @@ class BarangController extends Controller
                 'habis' => (clone $aktif)->where('stok', '<=', 0)->count(),
                 'nonaktif' => Barang::where('is_active', false)->count(),
             ],
+        ]);
+    }
+
+    /**
+     * GET /barang/data?cari=&jenis=&status=  -> JSON {status, message, data}
+     * Dipakai kotak pencarian di halaman Data barang (fetch + debounce, tanpa reload).
+     */
+    public function data(Request $request): JsonResponse
+    {
+        $barang = $this->saring($request)->orderBy('jenis_barang_id')->orderBy('kode_barang')->limit(100)->get();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => $barang->count() . ' barang ditemukan.',
+            'data' => $barang->map(fn (Barang $b) => [
+                'id' => $b->id,
+                'nama' => $b->nama,
+                'merek' => $b->merek,
+                'kode' => $b->kode_barang,
+                'stok' => (float) $b->stok,
+                'stok_minimum' => (float) $b->stok_minimum,
+                'satuan' => $b->satuan?->nama,
+                'harga_jual' => $b->harga_jual !== null ? (float) $b->harga_jual : null,
+                'harga_per_kg' => $b->harga_per_kg,
+                'status_stok' => $b->is_active ? $b->status_stok : 'nonaktif',
+                'url_detail' => route('barang.show', $b),
+                'url_ubah' => route('barang.edit', $b),
+            ]),
         ]);
     }
 
@@ -106,6 +116,34 @@ class BarangController extends Controller
             ->orderBy('jenis_barang_id')->orderBy('kode_barang')->get();
 
         return view('barang.label', ['barang' => $barang]);
+    }
+
+    /** Filter yang sama untuk halaman daftar dan JSON pencarian. */
+    private function saring(Request $request): Builder
+    {
+        $q = Barang::with(['jenisBarang', 'satuan'])
+            ->where('is_active', $request->query('status') !== 'nonaktif');
+
+        if ($s = trim((string) $request->query('cari'))) {
+            $q->where(function ($w) use ($s) {
+                $w->where('kode_barang', 'like', "%{$s}%")
+                    ->orWhere('ukuran', 'like', "%{$s}%")
+                    ->orWhere('merek', 'like', "%{$s}%")
+                    ->orWhereHas('jenisBarang', fn ($j) => $j->where('nama', 'like', "%{$s}%"));
+            });
+        }
+        if ($jenis = $request->query('jenis')) {
+            $q->where('jenis_barang_id', $jenis);
+        }
+        match ($request->query('status')) {
+            'habis' => $q->where('stok', '<=', 0),
+            'menipis' => $q->where('stok', '>', 0)->whereColumn('stok', '<=', 'stok_minimum'),
+            'aman' => $q->whereColumn('stok', '>', 'stok_minimum'),
+            'perlu' => $q->whereColumn('stok', '<=', 'stok_minimum'),
+            default => null,
+        };
+
+        return $q;
     }
 
     private function pilihan(): array

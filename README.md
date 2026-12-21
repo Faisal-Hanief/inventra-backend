@@ -1,58 +1,88 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# INVENTRA — Manajemen Barang & Stok Mega Buwana
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+> Aplikasi web (pemilik) + REST API + aplikasi mobile Flutter untuk mencatat stok gudang, barang masuk dari distributor, perjalanan pengiriman ke toko langganan per rute, penjualan cash/tempo, dan laporan. Mitra: **Mega Buwana**, Lampung.
 
-## About Laravel
+## 🌐 Demo Live
+- Website: **`https://ISI-URL-LIVE`** *(diisi setelah deploy)*
+- REST API: `https://ISI-URL-LIVE/api/v1`
+- Aplikasi mobile (Flutter): https://github.com/Faisal-Hanief/inventra-mobile
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 🔑 Akun Demo Pengujian
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| No | Role / Hak Akses | Username | Password | Keterangan Akses |
+|:--:|:---|:---|:---|:---|
+| 1 | **Pemilik** (admin) | `pemilik` | `password123` | Web + mobile: dashboard, data barang, penjualan, penyesuaian stok, laporan, master data |
+| 2 | **Petugas gudang** | `gudang` | `password123` | **Hanya aplikasi mobile**: barang masuk, muatan, catat sisa (ditolak di web) |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+> Akun dibuat otomatis oleh `php artisan db:seed` (`database/seeders/UserSeeder.php`).
 
-## Learning Laravel
+## 👥 Tim Pengembang
+| Nama | NPM | Peran Utama | Akun GitHub |
+|------|-----|-------------|-------------|
+| Muhammad Faisal Hanief | 24312201 | *(isi peran)* | @Faisal-Hanief |
+| Muhammad Arkaan Andrean | 24312242 | *(isi peran)* | @... |
+| Muhammad Tarikat | 24312205 | *(isi peran)* | @... |
+| Revaliano Daffa Irawan | 23312131 | *(isi peran)* | @... |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## 🛠️ Tech Stack
+- **Frontend web:** Laravel Blade + **Tailwind CSS 4** (Vite), Vanilla JavaScript **Fetch API** (pencarian barang debounce 400 ms + AbortController), Leaflet.js
+- **Backend:** **Laravel 13** (PHP 8.4), REST API `/api/v1`, autentikasi **Laravel Sanctum** (Bearer Token), validasi server (HTTP 422), rate limiting
+- **Database:** MySQL (lokal: Laragon; produksi: *isi layanan cloud*)
+- **Mobile:** Flutter 3 (go_router, dio, provider, flutter_map, mobile_scanner)
+- **API eksternal:**
+  1. **Google Gemini API** — Scan AI surat jalan & nota (isian form terisi otomatis, diperiksa pengguna)
+  2. **OpenStreetMap + Leaflet** — peta rute dan penandaan lokasi toko
+  3. **Nominatim (OSM)** — pencarian nama daerah di peta
+- **Lainnya:** dompdf (laporan & nota PDF), PhpSpreadsheet (laporan Excel), qrcode (label QR barang)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## ✨ Fitur Utama
+1. Login pemilik (web) & token Sanctum (mobile), hak akses per peran
+2. Dashboard: omzet bulanan/tahunan, cash vs tempo, grafik, barang terlaris, stok perlu perhatian
+3. Data barang (CRUD + nonaktif), **pencarian langsung (Fetch API)**, label QR, barang per bal harga per kg
+4. Barang masuk dari distributor (selisih surat jalan vs diterima, foto dokumen)
+5. Perjalanan per rute: muatan → berangkat → nota per toko → sisa kembali (selisih wajib diberi keterangan)
+6. Riwayat mutasi stok & penyesuaian stok (stok opname) — semua lewat `StokService` dalam `DB::transaction` + `lockForUpdate`
+7. Laporan stok, penjualan, barang masuk, pergerakan stok → **PDF & Excel**; nota penjualan PDF
+8. Master data: distributor, rute & toko (urutan kunjungan + peta), jenis & satuan, pengguna
+9. Lonceng notifikasi (web & mobile): stok menipis/habis, barang masuk selisih, perjalanan berjalan
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+## ⚙️ Cara Install & Menjalankan di Komputer Lokal
 ```bash
-composer require laravel/boost --dev
+git clone https://github.com/Faisal-Hanief/inventra-backend.git
+cd inventra-backend
+cp .env.example .env            # lalu isi DB_* dan (opsional) GEMINI_API_KEY
+composer install
+npm install
+php artisan key:generate
+php artisan migrate --seed      # akun demo, barang, toko per rute
+php artisan db:seed --class=SimulasiSeeder   # (opsional) data transaksi simulasi 3 bulan
+php artisan storage:link
+php artisan serve               # terminal 1
+npm run dev                     # terminal 2
+```
+Pengujian otomatis: `php artisan test`
 
-php artisan boost:install
+## 📮 Postman
+Koleksi lengkap: [`postman_collection.json`](postman_collection.json). Import ke Postman, jalankan **Login pemilik** (token tersimpan otomatis ke variabel `{{token}}`), ubah `{{base_url}}` ke URL live bila perlu.
+
+Format respons API:
+```json
+{ "status": "success", "success": true, "message": "Berhasil", "data": { } }
+{ "status": "error", "success": false, "message": "Data yang dikirim belum benar.", "errors": { } }
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## 📸 Tangkapan Layar
+| No | Nama | File |
+|:--:|:---|:---|
+| 1 | Beranda publik | `docs/screenshots/01_beranda_desktop.png` |
+| 2 | Tampilan mobile 375px | `docs/screenshots/02_tampilan_mobile.png` |
+| 3 | Login + validasi | `docs/screenshots/03_login_validasi.png` |
+| 4 | Dashboard pemilik | `docs/screenshots/04_dashboard_admin.png` |
+| 5 | Form tambah/ubah barang | `docs/screenshots/05_form_crud.png` |
+| 6 | Perjalanan & nota penjualan | `docs/screenshots/06_fitur_utama.png` |
+| 7 | Postman REST API | `docs/screenshots/07_rest_api_postman.png` |
+| 8 | API eksternal (peta / Scan AI) | `docs/screenshots/08_api_eksternal.png` |
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## 📝 Catatan Data
+- Daftar barang dan toko per rute berasal dari Mega Buwana.
+- Transaksi dari `SimulasiSeeder` adalah **data simulasi** (no. dokumen `SIM-…`, catatan `[SIMULASI]`), bukan transaksi asli mitra.
