@@ -49,7 +49,7 @@ class PenjualanController extends ApiController
             // Kunci perjalanan agar dua pencatatan bersamaan tidak melebihi muatan
             $p = Perjalanan::whereKey($perjalanan->id)->lockForUpdate()->first();
             if ($p->status !== Perjalanan::BERJALAN) {
-                abort(response()->json(['success' => false, 'message' => 'Penjualan hanya bisa dicatat saat perjalanan berjalan.'], 422));
+                abort(response()->json(['status' => 'error', 'success' => false, 'message' => 'Penjualan hanya bisa dicatat saat perjalanan berjalan.'], 422));
             }
 
             $muatan = $p->muatan()->with('barang.jenisBarang')->get()->keyBy('barang_id');
@@ -79,7 +79,7 @@ class PenjualanController extends ApiController
                 }
             }
             if ($errors) {
-                abort(response()->json(['success' => false, 'message' => 'Jumlah penjualan belum sesuai muatan.', 'errors' => $errors], 422));
+                abort(response()->json(['status' => 'error', 'success' => false, 'message' => 'Jumlah penjualan belum sesuai muatan.', 'errors' => $errors], 422));
             }
 
             $total = 0;

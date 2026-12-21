@@ -21,6 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Pemakaian: ->middleware('peran:pemilik')
         $middleware->alias(['peran' => CekPeran::class]);
+
+        // Di hosting (Railway dll.) aplikasi berada di balik proxy HTTPS: percayai header X-Forwarded-*
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
@@ -30,14 +33,14 @@ return Application::configure(basePath: dirname(__DIR__))
         // Semua error API memakai format { success, message, data/errors }
         $exceptions->render(function (StokTidakCukupException $e, Request $request) {
             if ($request->is('api/*')) {
-                return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+                return response()->json(['status' => 'error', 'success' => false, 'message' => $e->getMessage()], 422);
             }
         });
 
         $exceptions->render(function (ValidationException $e, Request $request) {
             if ($request->is('api/*')) {
                 return response()->json([
-                    'success' => false,
+                    'status' => 'error', 'success' => false,
                     'message' => 'Data yang dikirim belum benar.',
                     'errors' => $e->errors(),
                 ], 422);
@@ -46,13 +49,13 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->render(function (AuthenticationException $e, Request $request) {
             if ($request->is('api/*')) {
-                return response()->json(['success' => false, 'message' => 'Sesi berakhir. Silakan masuk lagi.'], 401);
+                return response()->json(['status' => 'error', 'success' => false, 'message' => 'Sesi berakhir. Silakan masuk lagi.'], 401);
             }
         });
 
         $exceptions->render(function (NotFoundHttpException $e, Request $request) {
             if ($request->is('api/*')) {
-                return response()->json(['success' => false, 'message' => 'Data tidak ditemukan.'], 404);
+                return response()->json(['status' => 'error', 'success' => false, 'message' => 'Data tidak ditemukan.'], 404);
             }
         });
     })->create();

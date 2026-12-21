@@ -13,6 +13,9 @@ use App\Http\Controllers\Web\Master\PenggunaController;
 use App\Http\Controllers\Web\Master\RuteController;
 use Illuminate\Support\Facades\Route;
 
+// Beranda publik (tanpa login): perkenalan aplikasi INVENTRA
+Route::view('/', 'beranda')->name('beranda');
+
 // Web hanya untuk pemilik. Petugas gudang memakai aplikasi mobile.
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'form'])->name('login');
@@ -20,10 +23,10 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware(['auth', 'peran:pemilik'])->group(function () {
-    Route::get('/', fn () => redirect()->route('dashboard'));
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/barang/label', [BarangController::class, 'label'])->name('barang.label');
+    Route::get('/barang/data', [BarangController::class, 'data'])->name('barang.data'); // JSON untuk pencarian langsung (Fetch API)
     Route::resource('barang', BarangController::class)->except('destroy');
 
     Route::get('/barang-masuk', [BarangMasukController::class, 'index'])->name('barang-masuk.index');
