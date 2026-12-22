@@ -8,8 +8,7 @@ Pemrograman Web 2 · Kelas IF24Cx · Kelompok 04 — Raja Jawa · Studi kasus us
 | Muhammad Arkaan Andrean | 24312242 | *(isi)* | *(isi)* |
 | Muhammad Tarikat | 24312205 | *(isi)* | *(isi)* |
 | Revaliano Daffa Irawan | 23312131 | *(isi)* | *(isi)* |
-| Aji Bagus Dewantara | 21312085 | *(isi)* | *(isi)* |
 
-Peran untuk 5 anggota: PM/Tech Lead, Frontend Developer, Backend Developer, Database Engineer, API & Security Engineer.
+Untuk 4 anggota, panduan dosen menggabungkan **Backend + Database** (Full-Stack Backend). Peran yang tersedia: PM/Tech Lead, Frontend Developer, Full-Stack Backend (Backend + Database), API & Security Engineer.
 
 Catatan: isi kolom kontribusi sesuai commit dan Pull Request yang benar-benar dikerjakan tiap anggota.
