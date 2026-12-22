@@ -16,13 +16,13 @@
 
 > Akun dibuat otomatis oleh `php artisan db:seed` (`database/seeders/UserSeeder.php`).
 
-## 👥 Tim Pengembang
+## 👥 Tim Pengembang — Kelompok 04 "Raja Jawa" (IF24Cx)
 | Nama | NPM | Peran Utama | Akun GitHub |
 |------|-----|-------------|-------------|
 | Muhammad Faisal Hanief | 24312201 | *(isi peran)* | @Faisal-Hanief |
-| Muhammad Arkaan Andrean | 24312242 | *(isi peran)* | @... |
-| Muhammad Tarikat | 24312205 | *(isi peran)* | @... |
-| Revaliano Daffa Irawan | 23312131 | *(isi peran)* | @... |
+| Muhammad Arkaan Andrean | 24312242 | *(isi peran)* | @muhammadarkaanandrean |
+| Muhammad Tarikat | 24312205 | *(isi peran)* | @muhammadtarikat-crypto |
+| Revaliano Daffa Irawan | 23312131 | *(isi peran)* | @Daffairawan |
 
 ## 🛠️ Tech Stack
 - **Frontend web:** Laravel Blade + **Tailwind CSS 4** (Vite), Vanilla JavaScript **Fetch API** (pencarian barang debounce 400 ms + AbortController), Leaflet.js

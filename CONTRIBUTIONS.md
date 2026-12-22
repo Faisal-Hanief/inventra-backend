@@ -1,6 +1,6 @@
 # Kontribusi Anggota Tim — INVENTRA
 
-Proyek Pemrograman Web 2 (TK-01) · Kelompok: *(isi nomor)* · Studi kasus usulan: manajemen stok gudang Mega Buwana
+Pemrograman Web 2 · Kelas IF24Cx · Kelompok 04 — Raja Jawa · Studi kasus usulan: manajemen stok gudang Mega Buwana
 
 | Nama | NPM | Peran Utama | Kontribusi Nyata (isi sesuai pekerjaan masing-masing) |
 |------|-----|-------------|--------------------------------------------------------|
