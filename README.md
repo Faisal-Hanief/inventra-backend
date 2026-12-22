@@ -19,10 +19,10 @@
 ## 👥 Tim Pengembang — Kelompok 04 "Raja Jawa" (IF24Cx)
 | Nama | NPM | Peran Utama | Akun GitHub |
 |------|-----|-------------|-------------|
-| Muhammad Faisal Hanief | 24312201 | *(isi peran)* | @Faisal-Hanief |
-| Muhammad Arkaan Andrean | 24312242 | *(isi peran)* | @muhammadarkaanandrean |
-| Muhammad Tarikat | 24312205 | *(isi peran)* | @muhammadtarikat-crypto |
-| Revaliano Daffa Irawan | 23312131 | *(isi peran)* | @Daffairawan |
+| Muhammad Faisal Hanief | 24312201 | PM / Tech Lead | @Faisal-Hanief |
+| Muhammad Arkaan Andrean | 24312242 | Frontend Developer | @muhammadarkaanandrean |
+| Muhammad Tarikat | 24312205 | Full-Stack Backend | @muhammadtarikat-crypto |
+| Revaliano Daffa Irawan | 23312131 | API & Security Engineer | @Daffairawan |
 
 ## 🛠️ Tech Stack
 - **Frontend web:** Laravel Blade + **Tailwind CSS 4** (Vite), Vanilla JavaScript **Fetch API** (pencarian barang debounce 400 ms + AbortController), Leaflet.js
