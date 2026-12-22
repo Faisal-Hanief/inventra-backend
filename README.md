@@ -3,8 +3,8 @@
 > Aplikasi web (pemilik) + REST API + aplikasi mobile Flutter untuk mencatat stok gudang, barang masuk dari distributor, perjalanan pengiriman ke toko langganan per rute, penjualan cash/tempo, dan laporan. Mitra: **Mega Buwana**, Lampung.
 
 ## 🌐 Demo Live
-- Website: **`https://ISI-URL-LIVE`** *(diisi setelah deploy)*
-- REST API: `https://ISI-URL-LIVE/api/v1`
+- Website: **https://inventra-backend-production-c464a53e.up.railway.app**
+- REST API: `https://inventra-backend-production-c464a53e.up.railway.app/api/v1`
 - Aplikasi mobile (Flutter): https://github.com/Faisal-Hanief/inventra-mobile
 
 ## 🔑 Akun Demo Pengujian
@@ -27,7 +27,8 @@
 ## 🛠️ Tech Stack
 - **Frontend web:** Laravel Blade + **Tailwind CSS 4** (Vite), Vanilla JavaScript **Fetch API** (pencarian barang debounce 400 ms + AbortController), Leaflet.js
 - **Backend:** **Laravel 13** (PHP 8.4), REST API `/api/v1`, autentikasi **Laravel Sanctum** (Bearer Token), validasi server (HTTP 422), rate limiting
-- **Database:** MySQL (lokal: Laragon; produksi: *isi layanan cloud*)
+- **Hosting:** Railway (PHP 8.4, Railpack, HTTPS)
+- **Database:** MySQL (lokal: Laragon; produksi: **Railway MySQL**)
 - **Mobile:** Flutter 3 (go_router, dio, provider, flutter_map, mobile_scanner)
 - **API eksternal:**
   1. **Google Gemini API** — Scan AI surat jalan & nota (isian form terisi otomatis, diperiksa pengguna)
