@@ -18,7 +18,7 @@ class CekPeran
                 abort(403, 'Halaman ini hanya untuk ' . str_replace('_', ' ', implode(' / ', $peran)) . '.');
             }
             return response()->json([
-                'success' => false,
+                'status' => 'error', 'success' => false,
                 'message' => 'Fitur ini hanya untuk ' . str_replace('_', ' ', implode(' / ', $peran)) . '.',
             ], 403);
         }
