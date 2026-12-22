@@ -73,16 +73,38 @@ Format respons API:
 ```
 
 ## 📸 Tangkapan Layar
-| No | Nama | File |
-|:--:|:---|:---|
-| 1 | Beranda publik | `docs/screenshots/01_beranda_desktop.png` |
-| 2 | Tampilan mobile 375px | `docs/screenshots/02_tampilan_mobile.png` |
-| 3 | Login + validasi | `docs/screenshots/03_login_validasi.png` |
-| 4 | Dashboard pemilik | `docs/screenshots/04_dashboard_admin.png` |
-| 5 | Form tambah/ubah barang | `docs/screenshots/05_form_crud.png` |
-| 6 | Perjalanan & nota penjualan | `docs/screenshots/06_fitur_utama.png` |
-| 7 | Postman REST API | `docs/screenshots/07_rest_api_postman.png` |
-| 8 | API eksternal (peta / Scan AI) | `docs/screenshots/08_api_eksternal.png` |
+
+**1. Beranda publik**
+
+![Beranda publik](docs/screenshots/01_beranda_desktop.png)
+
+**2. Tampilan mobile 375px (menu terbuka)**
+
+![Tampilan mobile 375px (menu terbuka)](docs/screenshots/02_tampilan_mobile.png)
+
+**3. Login + validasi (akun gudang ditolak di web)**
+
+![Login + validasi (akun gudang ditolak di web)](docs/screenshots/03_login_validasi.png)
+
+**4. Dashboard pemilik**
+
+![Dashboard pemilik](docs/screenshots/04_dashboard_admin.png)
+
+**5. Form tambah barang**
+
+![Form tambah barang](docs/screenshots/05_form_crud.png)
+
+**6. Perjalanan & nota penjualan (PDF)**
+
+![Perjalanan & nota penjualan (PDF)](docs/screenshots/06_fitur_utama.png)
+
+**7. Postman REST API (server live)**
+
+![Postman REST API (server live)](docs/screenshots/07_rest_api_postman.png)
+
+**8. API eksternal: peta Leaflet/OSM + Nominatim**
+
+![API eksternal: peta Leaflet/OSM + Nominatim](docs/screenshots/08_api_eksternal.png)
 
 ## 📝 Catatan Data
 - Daftar barang dan toko per rute berasal dari Mega Buwana.
