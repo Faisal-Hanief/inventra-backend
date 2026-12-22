@@ -18,6 +18,7 @@
         ['Muhammad Arkaan Andrean', '24312242'],
         ['Muhammad Tarikat', '24312205'],
         ['Revaliano Daffa Irawan', '23312131'],
+        ['Aji Bagus Dewantara', '21312085'],
     ];
 @endphp
 <!DOCTYPE html>
