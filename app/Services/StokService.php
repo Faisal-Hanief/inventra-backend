@@ -9,6 +9,7 @@ use App\Models\PenyesuaianStok;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Satu-satunya tempat yang boleh mengubah kolom barang.stok.
@@ -25,6 +26,11 @@ class StokService
         return DB::transaction(function () use ($barangId, $jumlah, $jenis, $referensi, $keterangan, $userId) {
             // Kunci baris barang agar dua pengguna tidak mengubah stok bersamaan
             $barang = Barang::whereKey($barangId)->lockForUpdate()->firstOrFail();
+
+            // Penyesuaian boleh merapikan sisa desimal lama; perubahan lain wajib bulat untuk satuan selain kg
+            if ($jenis !== 'penyesuaian') {
+                $this->pastikanBulat($barang, $jumlah, 'jumlah');
+            }
 
             $sebelum = (float) $barang->stok;
             $sesudah = round($sebelum + $jumlah, 2);
@@ -54,6 +60,7 @@ class StokService
     {
         return DB::transaction(function () use ($barangId, $stokFisik, $alasan, $userId) {
             $barang = Barang::whereKey($barangId)->lockForUpdate()->firstOrFail();
+            $this->pastikanBulat($barang, $stokFisik, 'stok_fisik');
             $sistem = (float) $barang->stok;
             $selisih = round($stokFisik - $sistem, 2);
 
@@ -72,5 +79,16 @@ class StokService
 
             return $penyesuaian;
         });
+    }
+
+    /** Tolak angka pecahan untuk barang yang satuannya tidak bisa dipecah (pcs, roll, bal, dus, set). */
+    private function pastikanBulat(Barang $barang, float $angka, string $kolom): void
+    {
+        $satuan = $barang->satuan;
+        if ($satuan && ! $satuan->bolehDesimal() && abs($angka - round($angka)) > 0.00001) {
+            throw ValidationException::withMessages([
+                $kolom => "Jumlah {$barang->nama} harus bilangan bulat karena satuannya {$satuan->nama}.",
+            ]);
+        }
     }
 }

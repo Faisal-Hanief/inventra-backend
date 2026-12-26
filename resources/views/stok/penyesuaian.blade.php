@@ -14,7 +14,7 @@
                 <select name="barang_id" class="isian" required data-pilih-barang>
                     <option value="">Pilih barang</option>
                     @foreach ($barang as $b)
-                        <option value="{{ $b->id }}" data-stok="{{ (float) $b->stok }}" data-satuan="{{ $b->satuan?->nama }}"
+                        <option value="{{ $b->id }}" data-stok="{{ (float) $b->stok }}" data-satuan="{{ $b->satuan?->nama }}" data-desimal="{{ $b->satuan?->bolehDesimal() ? 1 : 0 }}"
                             @selected(old('barang_id', $pilih) == $b->id)>{{ $b->nama }}{{ $b->merek ? ' · ' . $b->merek : '' }} ({{ $b->kode_barang }})</option>
                     @endforeach
                 </select>

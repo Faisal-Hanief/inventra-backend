@@ -168,6 +168,21 @@ class BarangController extends Controller
             'stok_minimum' => 'stok minimum', 'stok_awal' => 'stok awal',
         ]);
 
+        // Satuan selain kg (pcs, roll, bal, dus, set) tidak bisa dipecah, jadi angkanya wajib bulat.
+        $satuan = Satuan::find($data['satuan_id']);
+        if ($satuan && ! $satuan->bolehDesimal()) {
+            $salah = [];
+            foreach (['stok_minimum' => 'Stok minimum', 'stok_awal' => 'Stok awal'] as $kolom => $label) {
+                $nilai = $request->input($kolom);
+                if (filled($nilai) && abs((float) $nilai - round((float) $nilai)) > 0.00001) {
+                    $salah[$kolom] = "{$label} harus bilangan bulat karena satuannya {$satuan->nama}.";
+                }
+            }
+            if ($salah) {
+                throw ValidationException::withMessages($salah);
+            }
+        }
+
         // Kombinasi jenis + ukuran + merek harus unik (sesuai aturan tabel).
         $kembar = Barang::where('jenis_barang_id', $data['jenis_barang_id'])
             ->where('ukuran', $data['ukuran'])
