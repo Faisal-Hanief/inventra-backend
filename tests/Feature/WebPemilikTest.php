@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\JenisBarang;
+use App\Models\Satuan;
 use App\Models\User;
+use Database\Seeders\SatuanJenisSeeder;
 use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -16,7 +19,7 @@ class WebPemilikTest extends TestCase
     {
         parent::setUp();
         $this->withoutVite();
-        $this->seed(UserSeeder::class);
+        $this->seed([UserSeeder::class, SatuanJenisSeeder::class]);
     }
 
     public function test_tamu_diarahkan_ke_login_saat_membuka_dashboard(): void
@@ -36,5 +39,22 @@ class WebPemilikTest extends TestCase
         $this->post('/login', ['username' => 'pemilik', 'password' => 'password123'])
             ->assertRedirect('/dashboard');
         $this->assertAuthenticatedAs(User::where('username', 'pemilik')->first());
+    }
+
+    public function test_stok_satuan_roll_wajib_bilangan_bulat(): void
+    {
+        $pemilik = User::where('username', 'pemilik')->first();
+        $data = [
+            'jenis_barang_id' => JenisBarang::where('nama', 'Karpet Lantai')->value('id'),
+            'ukuran' => '2x20m',
+            'satuan_id' => Satuan::where('nama', 'roll')->value('id'),
+            'stok_minimum' => 20,
+            'stok_awal' => 99.98,
+        ];
+
+        $this->actingAs($pemilik)->post('/barang', $data)->assertSessionHasErrors('stok_awal');
+
+        $data['stok_awal'] = 100;
+        $this->actingAs($pemilik)->post('/barang', $data)->assertSessionHasNoErrors();
     }
 }

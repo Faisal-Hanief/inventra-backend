@@ -69,7 +69,22 @@ function perbaruiSelisih() {
     elSelisih.className = `mt-0.5 text-lg font-bold ${selisih > 0 ? 'text-aman' : selisih < 0 ? 'text-habis' : 'text-redup'}`;
 }
 
+// Satuan selain kg wajib angka bulat: atur langkah isian sesuai satuan yang dipilih
+function aturLangkah(isian, opsi) {
+    isian.step = opsi?.dataset.desimal === '0' ? '1' : '0.01';
+}
+
+const pilihSatuan = document.querySelector('[data-satuan-stok]');
+if (pilihSatuan) {
+    const perbarui = () => document.querySelectorAll('[data-angka-stok]')
+        .forEach((el) => aturLangkah(el, pilihSatuan.selectedOptions[0]));
+    pilihSatuan.addEventListener('change', perbarui);
+    perbarui();
+}
+
 if (pilihBarang && isianFisik) {
+    pilihBarang.addEventListener('change', () => aturLangkah(isianFisik, pilihBarang.selectedOptions[0]));
+    aturLangkah(isianFisik, pilihBarang.selectedOptions[0]);
     pilihBarang.addEventListener('change', perbaruiSelisih);
     isianFisik.addEventListener('input', perbaruiSelisih);
     perbaruiSelisih();

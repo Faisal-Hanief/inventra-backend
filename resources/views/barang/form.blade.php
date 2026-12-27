@@ -34,10 +34,10 @@
                 </label>
                 <label class="block">
                     <span class="mb-1.5 block text-sm font-semibold">Satuan stok *</span>
-                    <select name="satuan_id" class="isian" required>
+                    <select name="satuan_id" class="isian" required data-satuan-stok>
                         <option value="">Pilih satuan</option>
                         @foreach ($satuan as $s)
-                            <option value="{{ $s->id }}" @selected(old('satuan_id', $barang->satuan_id) == $s->id)>{{ $s->nama }}</option>
+                            <option value="{{ $s->id }}" data-desimal="{{ $s->bolehDesimal() ? 1 : 0 }}" @selected(old('satuan_id', $barang->satuan_id) == $s->id)>{{ $s->nama }}</option>
                         @endforeach
                     </select>
                 </label>
@@ -54,13 +54,13 @@
                 </label>
                 <label class="block">
                     <span class="mb-1.5 block text-sm font-semibold">Stok minimum *</span>
-                    <input type="number" name="stok_minimum" min="0" step="0.01" required value="{{ old('stok_minimum', (float) ($barang->stok_minimum ?? 0)) }}" class="isian">
+                    <input type="number" name="stok_minimum" min="0" step="0.01" data-angka-stok required value="{{ old('stok_minimum', (float) ($barang->stok_minimum ?? 0)) }}" class="isian">
                     <span class="mt-1 block text-xs text-redup">Jika stok sampai angka ini, barang ditandai menipis.</span>
                 </label>
                 @if ($baru)
                     <label class="block">
                         <span class="mb-1.5 block text-sm font-semibold">Stok awal</span>
-                        <input type="number" name="stok_awal" min="0" step="0.01" value="{{ old('stok_awal', 0) }}" class="isian">
+                        <input type="number" name="stok_awal" min="0" step="0.01" data-angka-stok value="{{ old('stok_awal', 0) }}" class="isian">
                         <span class="mt-1 block text-xs text-redup">Dicatat di riwayat sebagai penyesuaian stok awal.</span>
                     </label>
                 @endif
