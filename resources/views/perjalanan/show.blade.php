@@ -6,6 +6,7 @@
     $namaRute = $pj->rute?->nama ?: $pj->rute?->kode;
     $adaSelisih = $muatan->contains(fn ($m) => $m->selisih !== null && $m->selisih != 0);
 @endphp
+@push('kepala') @vite('resources/js/peta.js') @endpush
 <x-layouts.app :judul="'Perjalanan ' . $namaRute" :subjudul="F::tanggal($pj->tanggal_berangkat ?? $pj->tanggal_rencana, true)">
     <x-slot:aksi>
         <span class="lencana {{ $warna[$pj->status] ?? '' }} px-3 py-1 text-sm">{{ ucfirst($pj->status) }}</span>
@@ -67,6 +68,31 @@
                 </tbody>
             </table>
         </div>
+    </section>
+
+    {{-- Peta rute perjalanan --}}
+    @php
+        $dataPeta = $toko->values()->map(fn ($t, $i) => [
+            'id' => $t->id, 'no' => $i + 1, 'nama' => $t->nama_toko, 'daerah' => $t->daerah,
+            'lat' => $t->latitude, 'lng' => $t->longitude, 'sudah' => $sudahDikunjungi->contains($t->id),
+        ]);
+        $belumLokasi = $toko->whereNull('latitude')->count();
+    @endphp
+    <section class="kartu overflow-hidden">
+        <div class="flex flex-wrap items-end justify-between gap-3 px-6 pt-6 pb-4">
+            <div>
+                <h2 class="font-bold">Peta rute</h2>
+                <p class="text-sm text-redup">Urutan pin = urutan kunjungan. Garis putus-putus menghubungkan toko, bukan jalur jalan.</p>
+            </div>
+            <p class="flex gap-4 text-xs text-redup">
+                <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-[#16a34a]"></span>Sudah dikunjungi</span>
+                <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-[#94a3b8]"></span>Belum dikunjungi</span>
+            </p>
+        </div>
+        <div id="peta-rute" class="z-0 h-80 w-full border-t border-garis" data-toko="{{ json_encode($dataPeta) }}"></div>
+        @if ($belumLokasi)
+            <p class="border-t border-garis px-6 py-3 text-xs text-redup">{{ $belumLokasi }} toko belum punya lokasi, jadi tidak tampil di peta. Tandai di menu Rute &amp; toko.</p>
+        @endif
     </section>
 
     <section class="grid gap-6 xl:grid-cols-3">

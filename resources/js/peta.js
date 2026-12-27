@@ -1,4 +1,5 @@
-// Peta rute di halaman "Rute & toko": lihat pin toko dan tandai lokasi toko.
+// Peta rute: di "Rute & toko" (lihat pin + tandai lokasi) dan di detail perjalanan
+// (hijau = sudah dikunjungi, abu-abu = belum).
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
@@ -23,10 +24,14 @@ if (wadah) {
             iconAnchor: [14, 28],
         });
 
+    // t.sudah: true/false hanya ada di detail perjalanan; tanpa itu pin biru
+    const warnaPin = (t) => (t.sudah === undefined ? '#2563eb' : t.sudah ? '#16a34a' : '#94a3b8');
+    const keterangan = (t) => (t.sudah === undefined ? '' : t.sudah ? '<br><i>Sudah dikunjungi</i>' : '<br><i>Belum dikunjungi</i>');
+
     ada.forEach((t) =>
-        L.marker([t.lat, t.lng], { icon: pin(t.no, '#2563eb') })
+        L.marker([t.lat, t.lng], { icon: pin(t.no, warnaPin(t)) })
             .addTo(peta)
-            .bindPopup(`<b>${t.no}. ${t.nama}</b><br>${t.daerah ?? ''}`),
+            .bindPopup(`<b>${t.no}. ${t.nama}</b><br>${t.daerah ?? ''}${keterangan(t)}`),
     );
     if (ada.length > 1) {
         L.polyline(ada.map((t) => [t.lat, t.lng]), { color: '#1e3a8a', weight: 3, opacity: 0.5, dashArray: '6 6' }).addTo(peta);
@@ -64,7 +69,7 @@ if (wadah) {
         if (geser) peta.panTo(latlng);
     }
 
-    peta.on('click', (e) => taruh(e.latlng, false));
+    if (form) peta.on('click', (e) => taruh(e.latlng, false));
 
     pilih?.addEventListener('change', () => {
         const t = toko.find((x) => String(x.id) === pilih.value);
