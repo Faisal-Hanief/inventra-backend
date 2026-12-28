@@ -2,6 +2,7 @@
 
 use App\Exceptions\StokTidakCukupException;
 use App\Http\Middleware\CekPeran;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
@@ -24,6 +25,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Di hosting (Railway dll.) aplikasi berada di balik proxy HTTPS: percayai header X-Forwarded-*
         $middleware->trustProxies(at: '*');
+
+        $middleware->append(SecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
