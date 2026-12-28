@@ -25,5 +25,19 @@ class KeamananTest extends TestCase
             ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     }
+    public function test_login_dibatasi_setelah_10_percobaan(): void
+{
+    for ($i = 0; $i < 10; $i++) {
+        $this->postJson('/api/v1/login', [
+            'username' => 'pemilik',
+            'password' => 'salah123',
+        ])->assertStatus(401);
+    }
+
+    $this->postJson('/api/v1/login', [
+        'username' => 'pemilik',
+        'password' => 'salah123',
+    ])->assertStatus(429);
+}
       
 }
