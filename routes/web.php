@@ -4,6 +4,7 @@ use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\BarangController;
 use App\Http\Controllers\Web\BarangMasukController;
 use App\Http\Controllers\Web\PerjalananController;
+use App\Http\Controllers\Web\ProfilController;
 use App\Http\Controllers\Web\StokController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\LaporanController;
@@ -15,6 +16,15 @@ use Illuminate\Support\Facades\Route;
 
 // Beranda publik (tanpa login): perkenalan aplikasi INVENTRA
 Route::view('/', 'beranda')->name('beranda');
+
+// Website profil Mega Buwana (publik, tanpa login)
+Route::prefix('mega-buwana')->name('profil.')->controller(ProfilController::class)->group(function () {
+    Route::get('/', 'beranda')->name('beranda');
+    Route::get('/produk', 'produk')->name('produk');
+    Route::get('/tentang', 'tentang')->name('tentang');
+    Route::get('/galeri', 'galeri')->name('galeri');
+    Route::get('/kontak', 'kontak')->name('kontak');
+});
 
 // Web hanya untuk pemilik. Petugas gudang memakai aplikasi mobile.
 Route::middleware('guest')->group(function () {

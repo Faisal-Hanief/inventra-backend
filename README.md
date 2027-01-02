@@ -7,6 +7,7 @@
 - Website: **https://inventra-backend-production-c464a53e.up.railway.app**
 - REST API: `https://inventra-backend-production-c464a53e.up.railway.app/api/v1`
 - Aplikasi mobile (Flutter): https://github.com/Faisal-Hanief/inventra-mobile
+- Website profil Mega Buwana (publik): **https://inventra-backend-production-c464a53e.up.railway.app/mega-buwana**
 
 ## 🔑 Akun Demo Pengujian
 
@@ -50,6 +51,7 @@
 7. Laporan stok, penjualan, barang masuk, pergerakan stok → **PDF & Excel**; nota penjualan PDF
 8. Master data: distributor, rute & toko (urutan kunjungan + peta), jenis & satuan, pengguna
 9. Lonceng notifikasi (web & mobile): stok menipis/habis, barang masuk selisih, perjalanan berjalan
+10. **Website profil Mega Buwana** (`/mega-buwana`, tanpa login): beranda, produk (jenis & ukuran diambil langsung dari data barang aktif, tanpa harga dan stok), tentang, galeri, kontak (WhatsApp & Google Maps). Isi toko diatur di `config/profil.php`; foto asli cukup disimpan di `public/images/mega-buwana/` dan otomatis menggantikan ilustrasi
 
 ## ⚙️ Cara Install & Menjalankan di Komputer Lokal
 
