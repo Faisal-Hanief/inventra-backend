@@ -4,10 +4,10 @@ Pemrograman Web 2 · Kelas IF24Cx · Kelompok 04 — Raja Jawa · Studi kasus us
 
 | Nama | NPM | Peran Utama | Bagian yang Dijelaskan saat Presentasi |
 |------|-----|-------------|----------------------------------------|
-| Muhammad Faisal Hanief | 24312201 | PM / Tech Lead | Gambaran sistem dan kebutuhan mitra, arsitektur (web + REST API + aplikasi mobile Flutter), alur Git (branch `dev`/`feature`, Pull Request), deploy Railway, demo aplikasi mobile |
-| Muhammad Arkaan Andrean | 24312242 | Frontend Developer | Tampilan web pemilik (Blade + Tailwind CSS), dashboard dan grafik omzet, pencarian barang langsung (Fetch API, debounce, AbortController), tampilan responsif |
-| Muhammad Tarikat | 24312205 | Full-Stack Backend (Backend + Database) | REST API `/api/v1` dan pengujian Postman, modul data barang dan stok, barang masuk, perjalanan dan penjualan, laporan PDF/Excel dan nota PDF |
-| Revaliano Daffa Irawan | 23312131 | API & Security Engineer | Database dan ERD, autentikasi Sanctum dan pembagian peran, validasi 422, keamanan (`/.env` 404, rate limit login), API eksternal (Gemini Scan AI, Leaflet/OpenStreetMap, Nominatim) |
+| Muhammad Faisal Hanief | 24312201 | PM / Tech Lead | Pembukaan dan latar belakang mitra, masalah dan solusi, arsitektur sistem (Laravel, MySQL, REST API, Railway) |
+| Muhammad Arkaan Andrean | 24312242 | Frontend Developer | Pengujian (black box 28/28, 14 tes otomatis, Lighthouse), penutup, dan demo langsung |
+| Muhammad Tarikat | 24312205 | UI/UX Designer | Alur stok (barang masuk, muat, penjualan, sisa) dan rancangan database |
+| Revaliano Daffa Irawan | 23312131 | API & Security Engineer | REST API (endpoint, format JSON, autentikasi Sanctum) dan keamanan aplikasi |
 
 ## Aktivitas Review di Repositori
 | PR | Isi | Review / Merge |

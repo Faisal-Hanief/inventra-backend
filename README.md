@@ -23,7 +23,7 @@
 | ----------------------- | -------- | ----------------------- | ----------------------- |
 | Muhammad Faisal Hanief  | 24312201 | PM / Tech Lead          | @Faisal-Hanief          |
 | Muhammad Arkaan Andrean | 24312242 | Frontend Developer      | @muhammadarkaanandrean  |
-| Muhammad Tarikat        | 24312205 | Full-Stack Backend      | @muhammadtarikat-crypto |
+| Muhammad Tarikat        | 24312205 | UI/UX Designer          | @muhammadtarikat-crypto |
 | Revaliano Daffa Irawan  | 23312131 | API & Security Engineer | @Daffairawan            |
 
 ## 🛠️ Tech Stack
